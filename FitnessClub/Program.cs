@@ -63,16 +63,7 @@ namespace AutoSalon
             // Меню крутиться, доки користувач не вибере 0
             while (running)
             {
-                Console.WriteLine("============================================================");
-                Console.WriteLine("                        АВТОСАЛОН");
-                Console.WriteLine("============================================================");
-                Console.WriteLine("1 — про програму");
-                Console.WriteLine("2 — список автомобілів");
-                Console.WriteLine("3 — середня ціна за марками");
-                Console.WriteLine("4 — продажі за марками та місяцями");
-                Console.WriteLine("5 — платіж за автокредитом");
-                Console.WriteLine("0 — вихід");
-                Console.Write("Ваш вибір: ");
+                ShowMenu();
 
                 string choice = Console.ReadLine() ?? "";
                 Console.WriteLine();
@@ -338,6 +329,22 @@ namespace AutoSalon
                         break;
                 }
             }
+        }
+
+        // Пункти меню живуть окремо: Main має показувати перелік дій,
+        // а не малювати рамку з текстом
+        static void ShowMenu()
+        {
+            Console.WriteLine("============================================================");
+            Console.WriteLine("                        АВТОСАЛОН");
+            Console.WriteLine("============================================================");
+            Console.WriteLine("1 — про програму");
+            Console.WriteLine("2 — список автомобілів");
+            Console.WriteLine("3 — середня ціна за марками");
+            Console.WriteLine("4 — продажі за марками та місяцями");
+            Console.WriteLine("5 — платіж за автокредитом");
+            Console.WriteLine("0 — вихід");
+            Console.Write("Ваш вибір: ");
         }
 
         static void ShowAbout()
