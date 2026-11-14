@@ -73,8 +73,8 @@ namespace AutoSalon
                     case "1": ShowAbout(); Pause(); break;
                     case "2": ShowCars(); Pause(); break;
                     case "3": ShowAveragePrice(); Pause(); break;
-                    case "4": ShowSalesTable(); Pause(); break;
-                    case "5": ShowCreditTable(); Pause(); break;
+                    case "4": RunSalesTable(); Pause(); break;
+                    case "5": RunCreditTable(); Pause(); break;
                     case "0": running = false; Console.WriteLine("До побачення!"); break;
                     default:
                         Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -250,33 +250,22 @@ namespace AutoSalon
             Console.WriteLine($"{averageAll,16:F2}{allSold,9}{allRevenue,14:F2}");
         }
 
-        // Таблиця продажів: розміри питаються тут, бо метод поки що
-        // відповідає і за введення, і за виведення
-        static void ShowSalesTable()
+        // Збирає розміри таблиці: усе введення тут, малювання — у ShowSalesTable
+        static void RunSalesTable()
         {
             Console.WriteLine("=== ПРОДАЖІ ЗА МАРКАМИ ТА МІСЯЦЯМИ ===");
-            Console.Write($"Скільки марок показати (1–{brands.Length}): ");
-            string sizeRows = Console.ReadLine() ?? "";
-            Console.Write($"Скільки місяців показати (1–{months.Length}): ");
-            string sizeCols = Console.ReadLine() ?? "";
 
-            // розміри перевіряємо окремо: при помилці виходимо,
-            // нічого не малюючи
-            if (!int.TryParse(sizeRows, out int rows) || rows < 1 || rows > brands.Length)
-            {
-                Console.WriteLine($"Помилка: кількість марок — ціле число " +
-                                  $"від 1 до {brands.Length}.");
-                return;
-            }
-            if (!int.TryParse(sizeCols, out int cols) || cols < 1 || cols > months.Length)
-            {
-                Console.WriteLine($"Помилка: кількість місяців — ціле число " +
-                                  $"від 1 до {months.Length}.");
-                return;
-            }
+            int rows = ReadInt($"Скільки марок показати (1–{brands.Length}): ", 1, brands.Length);
+            int cols = ReadInt($"Скільки місяців показати (1–{months.Length}): ", 1, months.Length);
 
             Console.WriteLine();
+            ShowSalesTable(rows, cols);
+        }
 
+        // Таблиця продажів малюється за готовими розмірами:
+        // усередині вже нічого не питається
+        static void ShowSalesTable(int rows, int cols)
+        {
             // підсумок стовпця накопичується поза рядковим циклом
             int[] colSums = new int[cols];
             int grand = 0;
@@ -328,41 +317,29 @@ namespace AutoSalon
                               $"{colSums[best]} авто.");
         }
 
-        // Таблиця платежу за кредитом: межі читаються тут,
-        // а сам платіж рахує CalculateMonthlyPayment
-        static void ShowCreditTable()
+        // Збирає межі та крок табулювання. Числа читає ReadDouble,
+        // тому помилкове введення не вибиває в меню, а перепитується
+        static void RunCreditTable()
         {
             Console.WriteLine("=== ПЛАТІЖ ЗА АВТОКРЕДИТОМ ===");
             Console.WriteLine($"Авто за {CarPrice:F0} $, аванс {AdvancePart:P0}, " +
                               $"ставка {AnnualRate:P1} річних");
-            Console.Write("Початок строку, років: ");
-            string textFrom = Console.ReadLine() ?? "";
-            Console.Write("Кінець строку, років: ");
-            string textTo = Console.ReadLine() ?? "";
-            Console.Write("Крок, років: ");
-            string textStep = Console.ReadLine() ?? "";
 
-            if (!double.TryParse(textFrom, out double from) || from < 0.5 || from > 10)
-            {
-                Console.WriteLine("Помилка: початок строку — число від 0,5 до 10.");
-                return;
-            }
-            if (!double.TryParse(textTo, out double to) || to < from || to > 10)
-            {
-                Console.WriteLine("Помилка: кінець строку — число не менше початку " +
-                                  "і не більше 10.");
-                return;
-            }
-            if (!double.TryParse(textStep, out double step) || step < 0.1 || step > 5)
-            {
-                Console.WriteLine("Помилка: крок — число від 0,1 до 5.");
-                return;
-            }
+            double from = ReadDouble("Початок строку, років: ", 0.5, 10);
+            double to = ReadDouble("Кінець строку, років: ", from, 10);
+            double step = ReadDouble("Крок, років: ", 0.1, 5);
 
+            Console.WriteLine();
+            ShowCreditTable(from, to, step);
+        }
+
+        // Таблиця платежу за кредитом: межі прийшли параметрами,
+        // а сам платіж рахує CalculateMonthlyPayment
+        static void ShowCreditTable(double from, double to, double step)
+        {
             // кредит — це ціна без авансу
             double loan = CarPrice * (1 - AdvancePart);
 
-            Console.WriteLine();
             Console.Write($"{"Строк, років",13}{"Місяців",9}{"Платіж, $",12}");
             Console.WriteLine($"{"Усього, $",12}{"Переплата, $",13}");
             Console.WriteLine(new string('-', 59));
@@ -388,6 +365,57 @@ namespace AutoSalon
         {
             double monthRate = annualRate / 12;
             return loan * monthRate / (1 - Math.Pow(1 + monthRate, -months));
+        }
+
+        // Читає дробове число й повертає його. Поки введення не число
+        // або не входить у межі — повідомляє про помилку й питає знову.
+        // Крім підказки та повідомлень про помилку, метод нічого не друкує
+        static double ReadDouble(string prompt, double min, double max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = Console.ReadLine() ?? "";
+
+                if (!double.TryParse(text, out double value))
+                {
+                    Console.WriteLine("Помилка: це не число. Спробуйте ще раз.");
+                    continue;
+                }
+
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: число має бути від {min:F1} до {max:F1}.");
+                    continue;
+                }
+
+                return value;
+            }
+        }
+
+        // Те саме для цілих чисел: кількість рядків і стовпців
+        // не може бути дробовою
+        static int ReadInt(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = Console.ReadLine() ?? "";
+
+                if (!int.TryParse(text, out int value))
+                {
+                    Console.WriteLine("Помилка: введіть ціле число. Спробуйте ще раз.");
+                    continue;
+                }
+
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
+                    continue;
+                }
+
+                return value;
+            }
         }
     }
 }
