@@ -64,265 +64,18 @@ namespace AutoSalon
             while (running)
             {
                 ShowMenu();
-
                 string choice = Console.ReadLine() ?? "";
                 Console.WriteLine();
 
+                // у switch тепер тільки виклики: що саме робиться, видно з назви методу
                 switch (choice)
                 {
-                    case "1":
-                        ShowAbout();
-                        Pause();
-                        break;
-
-                    case "2":
-                    {
-                        Console.WriteLine("=== СПИСОК АВТОМОБІЛІВ ===");
-                        Console.Write($"{"VIN",-19} {"Марка",-12} {"Модель",-16}{"Рік",7}{"Пробіг",10} ");
-                        Console.WriteLine($"{"Колір",-10}{"Ціна",12}{"Зі знижкою",12}{"Продано",10}");
-                        Console.WriteLine(new string('-', 111));
-
-                        for (int i = 0; i < vin.Length; i++)
-                        {
-                            // код моделі перетворюємо на назву через довідник
-                            string modelName = "знято з обліку";
-                            for (int j = 0; j < modelCodes.Length; j++)
-                            {
-                                if (modelCodes[j] == carModel[i] && modelActual[j])
-                                {
-                                    modelName = modelNames[j];
-                                    break;
-                                }
-                            }
-
-                            // знижка: 3 % за кожен рік і 5 % за кожні 100 тис. км,
-                            // але не більше 30 % — інакше старі авто стають безцінь
-                            int age = DateTime.Now.Year - yearMade[i];
-                            double discount = age * 0.03 + mileage[i] / 100000.0 * 0.05;
-                            if (discount > 0.30)
-                            {
-                                discount = 0.30;
-                            }
-                            double finalPrice = price[i] * (1 - discount);
-
-                            string status = sold[i] ? "так" : "ні";
-                            Console.Write($"{vin[i],-19} {carBrand[i],-12} {modelName,-16}");
-                            Console.Write($"{yearMade[i],7}{mileage[i],10} ");
-                            Console.Write($"{color[i],-10}{price[i],12:F2}");
-                            Console.WriteLine($"{finalPrice,12:F2}{status,10}");
-                        }
-
-                        Console.WriteLine(new string('-', 111));
-                        Console.WriteLine($"Усього в салоні: {vin.Length} авто.");
-                        Pause();
-                        break;
-                    }
-
-                    case "3":
-                    {
-                        Console.WriteLine("=== СЕРЕДНЯ ЦІНА ЗА МАРКАМИ ===");
-                        Console.Write($"{"Марка",-14}{"Авто",7}{"Середня ціна",16}");
-                        Console.WriteLine($"{"Продано",9}{"Виручка",14}");
-                        Console.WriteLine(new string('-', 60));
-
-                        int allCars = 0;
-                        int allSold = 0;
-                        double allSum = 0;
-                        double allRevenue = 0;
-
-                        for (int b = 0; b < brands.Length; b++)
-                        {
-                            double sum = 0;
-                            double revenue = 0;
-                            int count = 0;
-                            int soldCount = 0;
-
-                            for (int i = 0; i < carBrand.Length; i++)
-                            {
-                                if (carBrand[i] == brands[b])
-                                {
-                                    sum += price[i];
-                                    count++;
-                                    if (sold[i])
-                                    {
-                                        revenue += price[i];
-                                        soldCount++;
-                                    }
-                                }
-                            }
-
-                            // марка без жодного авто не дає середнього: ділити нема на що
-                            if (count == 0)
-                            {
-                                Console.WriteLine($"{brands[b],-14}{0,7}{"—",16}{0,9}{0.0,14:F2}");
-                                continue;
-                            }
-
-                            Console.Write($"{brands[b],-14}{count,7}{sum / count,16:F2}");
-                            Console.WriteLine($"{soldCount,9}{revenue,14:F2}");
-
-                            allCars += count;
-                            allSold += soldCount;
-                            allSum += sum;
-                            allRevenue += revenue;
-                        }
-
-                        Console.WriteLine(new string('-', 60));
-                        double averageAll = allCars > 0 ? allSum / allCars : 0;
-                        Console.Write($"{"Разом",-14}{allCars,7}");
-                        Console.WriteLine($"{averageAll,16:F2}{allSold,9}{allRevenue,14:F2}");
-                        Pause();
-                        break;
-                    }
-
-                    case "4":
-                    {
-                        Console.WriteLine("=== ПРОДАЖІ ЗА МАРКАМИ ТА МІСЯЦЯМИ ===");
-                        Console.Write($"Скільки марок показати (1–{brands.Length}): ");
-                        string sizeRows = Console.ReadLine() ?? "";
-                        Console.Write($"Скільки місяців показати (1–{months.Length}): ");
-                        string sizeCols = Console.ReadLine() ?? "";
-
-                        // розміри таблиці перевіряємо окремо: при помилці
-                        // повертаємось у меню, нічого не малюючи
-                        if (!int.TryParse(sizeRows, out int rows) || rows < 1 || rows > brands.Length)
-                        {
-                            Console.WriteLine($"Помилка: кількість марок — ціле число " +
-                                              $"від 1 до {brands.Length}.");
-                            Pause();
-                            break;
-                        }
-                        if (!int.TryParse(sizeCols, out int cols) || cols < 1 || cols > months.Length)
-                        {
-                            Console.WriteLine($"Помилка: кількість місяців — ціле число " +
-                                              $"від 1 до {months.Length}.");
-                            Pause();
-                            break;
-                        }
-
-                        Console.WriteLine();
-
-                        // підсумок стовпця накопичується поза рядковим циклом,
-                        // тому масив під нього створюємо до таблиці
-                        int[] colSums = new int[cols];
-                        int grand = 0;
-
-                        Console.Write($"{"Марка",-13}");
-                        for (int c = 0; c < cols; c++)
-                        {
-                            Console.Write($"{months[c],7}");
-                        }
-                        Console.WriteLine($"{"Разом",8}");
-                        Console.WriteLine(new string('-', 13 + cols * 7 + 8));
-
-                        for (int r = 0; r < rows; r++)
-                        {
-                            // підсумок рядка свій для кожної марки, тому він
-                            // оголошений саме всередині зовнішнього циклу
-                            int rowSum = 0;
-                            Console.Write($"{brands[r],-13}");
-
-                            for (int c = 0; c < cols; c++)
-                            {
-                                int value = sales[r, c];
-                                Console.Write($"{value,7}");
-                                rowSum += value;
-                                colSums[c] += value;
-                            }
-
-                            Console.WriteLine($"{rowSum,8}");
-                            grand += rowSum;
-                        }
-
-                        Console.WriteLine(new string('-', 13 + cols * 7 + 8));
-                        Console.Write($"{"Всього",-13}");
-                        for (int c = 0; c < cols; c++)
-                        {
-                            Console.Write($"{colSums[c],7}");
-                        }
-                        Console.WriteLine($"{grand,8}");
-
-                        // найжвавіший місяць у вибраному діапазоні
-                        int best = 0;
-                        for (int c = 1; c < cols; c++)
-                        {
-                            if (colSums[c] > colSums[best])
-                            {
-                                best = c;
-                            }
-                        }
-                        Console.WriteLine($"Найбільше продано в місяці: {months[best]} — " +
-                                          $"{colSums[best]} авто.");
-
-                        Pause();
-                        break;
-                    }
-
-                    case "5":
-                    {
-                        Console.WriteLine("=== ПЛАТІЖ ЗА АВТОКРЕДИТОМ ===");
-                        Console.WriteLine($"Авто за {CarPrice:F0} $, аванс {AdvancePart:P0}, " +
-                                          $"ставка {AnnualRate:P1} річних");
-                        Console.Write("Початок строку, років: ");
-                        string textFrom = Console.ReadLine() ?? "";
-                        Console.Write("Кінець строку, років: ");
-                        string textTo = Console.ReadLine() ?? "";
-                        Console.Write("Крок, років: ");
-                        string textStep = Console.ReadLine() ?? "";
-
-                        if (!double.TryParse(textFrom, out double from) || from < 0.5 || from > 10)
-                        {
-                            Console.WriteLine("Помилка: початок строку — число від 0,5 до 10.");
-                            Pause();
-                            break;
-                        }
-                        if (!double.TryParse(textTo, out double to) || to < from || to > 10)
-                        {
-                            Console.WriteLine("Помилка: кінець строку — число не менше початку " +
-                                              "і не більше 10.");
-                            Pause();
-                            break;
-                        }
-                        if (!double.TryParse(textStep, out double step) || step < 0.1 || step > 5)
-                        {
-                            Console.WriteLine("Помилка: крок — число від 0,1 до 5.");
-                            Pause();
-                            break;
-                        }
-
-                        // кредит — це ціна без авансу, ставка — місячна
-                        double loan = CarPrice * (1 - AdvancePart);
-                        double monthRate = AnnualRate / 12;
-
-                        Console.WriteLine();
-                        Console.Write($"{"Строк, років",13}{"Місяців",9}{"Платіж, $",12}");
-                        Console.WriteLine($"{"Усього, $",12}{"Переплата, $",13}");
-                        Console.WriteLine(new string('-', 59));
-
-                        // 1e-9 компенсує похибку double, інакше останній рядок
-                        // для кроку 0,5 може зникнути через 5,4999999
-                        for (double years = from; years <= to + 1e-9; years += step)
-                        {
-                            double monthCount = years * 12;
-                            // формула ануїтетного платежу: P * r / (1 - (1 + r)^-n)
-                            double payment = loan * monthRate
-                                             / (1 - Math.Pow(1 + monthRate, -monthCount));
-                            double total = payment * monthCount;
-
-                            Console.Write($"{years,13:F1}{monthCount,9:F0}{payment,12:F2}");
-                            Console.WriteLine($"{total,12:F2}{total - loan,13:F2}");
-                        }
-
-                        Console.WriteLine(new string('-', 59));
-                        Pause();
-                        break;
-                    }
-
-                    case "0":
-                        running = false;
-                        Console.WriteLine("До побачення!");
-                        break;
-
+                    case "1": ShowAbout(); Pause(); break;
+                    case "2": ShowCars(); Pause(); break;
+                    case "3": ShowAveragePrice(); Pause(); break;
+                    case "4": ShowSalesTable(); Pause(); break;
+                    case "5": ShowCreditTable(); Pause(); break;
+                    case "0": running = false; Console.WriteLine("До побачення!"); break;
                     default:
                         Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
                         Pause();
@@ -331,8 +84,7 @@ namespace AutoSalon
             }
         }
 
-        // Пункти меню живуть окремо: Main має показувати перелік дій,
-        // а не малювати рамку з текстом
+        // Пункти меню живуть окремо: Main показує перелік дій, а не малює рамку
         static void ShowMenu()
         {
             Console.WriteLine("============================================================");
@@ -347,6 +99,23 @@ namespace AutoSalon
             Console.Write("Ваш вибір: ");
         }
 
+        // Пауза перед поверненням у меню
+        static void Pause()
+        {
+            Console.Write("\nНатисніть будь-яку клавішу...");
+
+            // під час запуску з файлу зчитати клавішу неможливо, тому просто йдемо далі
+            if (Console.IsInputRedirected)
+            {
+                Console.WriteLine();
+                return;
+            }
+
+            Console.ReadKey(true);
+            Console.Clear();
+        }
+
+        // Довідка про програму: тема, сутність і поля
         static void ShowAbout()
         {
             Console.WriteLine("=== ПРО ПРОГРАМУ ===");
@@ -369,19 +138,256 @@ namespace AutoSalon
             Console.WriteLine("та кількість проданих авто за місяць.");
         }
 
-        static void Pause()
+        // Список автомобілів. Назву моделі віддає ModelName,
+        // ціну зі знижкою — DiscountedPrice, а тут лишається тільки виведення
+        static void ShowCars()
         {
-            Console.Write("\nНатисніть будь-яку клавішу...");
+            Console.WriteLine("=== СПИСОК АВТОМОБІЛІВ ===");
+            Console.Write($"{"VIN",-19} {"Марка",-12} {"Модель",-16}{"Рік",7}{"Пробіг",10} ");
+            Console.WriteLine($"{"Колір",-10}{"Ціна",12}{"Зі знижкою",12}{"Продано",10}");
+            Console.WriteLine(new string('-', 111));
 
-            // під час запуску з файлу зчитати клавішу неможливо, тому просто йдемо далі
-            if (Console.IsInputRedirected)
+            for (int i = 0; i < vin.Length; i++)
             {
-                Console.WriteLine();
+                string modelName = ModelName(carModel[i]);
+                double finalPrice = DiscountedPrice(price[i], yearMade[i], mileage[i]);
+                string status = sold[i] ? "так" : "ні";
+
+                Console.Write($"{vin[i],-19} {carBrand[i],-12} {modelName,-16}");
+                Console.Write($"{yearMade[i],7}{mileage[i],10} ");
+                Console.Write($"{color[i],-10}{price[i],12:F2}");
+                Console.WriteLine($"{finalPrice,12:F2}{status,10}");
+            }
+
+            Console.WriteLine(new string('-', 111));
+            Console.WriteLine($"Усього в салоні: {vin.Length} авто.");
+        }
+
+        // Код моделі перетворюється на назву. Якщо код невідомий
+        // або модель зняли з обліку, повертаємо пояснення словами
+        static string ModelName(int code)
+        {
+            for (int j = 0; j < modelCodes.Length; j++)
+            {
+                if (modelCodes[j] == code && modelActual[j])
+                {
+                    return modelNames[j];
+                }
+            }
+
+            return "знято з обліку";
+        }
+
+        // Ціна зі знижкою: 3 % за кожен рік і 5 % за кожні 100 тис. км,
+        // але не більше 30 %. Метод тільки рахує й повертає число
+        static double DiscountedPrice(double price, int year, int mileageKm)
+        {
+            int age = DateTime.Now.Year - year;
+            double discount = age * 0.03 + mileageKm / 100000.0 * 0.05;
+
+            if (discount > 0.30)
+            {
+                discount = 0.30;
+            }
+
+            return price * (1 - discount);
+        }
+
+        // Середня ціна за марками: для кожної марки проходимо весь каталог
+        static void ShowAveragePrice()
+        {
+            Console.WriteLine("=== СЕРЕДНЯ ЦІНА ЗА МАРКАМИ ===");
+            Console.Write($"{"Марка",-14}{"Авто",7}{"Середня ціна",16}");
+            Console.WriteLine($"{"Продано",9}{"Виручка",14}");
+            Console.WriteLine(new string('-', 60));
+
+            int allCars = 0;
+            int allSold = 0;
+            double allSum = 0;
+            double allRevenue = 0;
+
+            for (int b = 0; b < brands.Length; b++)
+            {
+                double sum = 0;
+                double revenue = 0;
+                int count = 0;
+                int soldCount = 0;
+
+                for (int i = 0; i < carBrand.Length; i++)
+                {
+                    if (carBrand[i] == brands[b])
+                    {
+                        sum += price[i];
+                        count++;
+
+                        if (sold[i])
+                        {
+                            revenue += price[i];
+                            soldCount++;
+                        }
+                    }
+                }
+
+                // марка без жодного авто не дає середнього: ділити нема на що
+                if (count == 0)
+                {
+                    Console.WriteLine($"{brands[b],-14}{0,7}{"—",16}{0,9}{0.0,14:F2}");
+                    continue;
+                }
+
+                Console.Write($"{brands[b],-14}{count,7}{sum / count,16:F2}");
+                Console.WriteLine($"{soldCount,9}{revenue,14:F2}");
+
+                allCars += count;
+                allSold += soldCount;
+                allSum += sum;
+                allRevenue += revenue;
+            }
+
+            Console.WriteLine(new string('-', 60));
+            double averageAll = allCars > 0 ? allSum / allCars : 0;
+            Console.Write($"{"Разом",-14}{allCars,7}");
+            Console.WriteLine($"{averageAll,16:F2}{allSold,9}{allRevenue,14:F2}");
+        }
+
+        // Таблиця продажів: розміри питаються тут, бо метод поки що
+        // відповідає і за введення, і за виведення
+        static void ShowSalesTable()
+        {
+            Console.WriteLine("=== ПРОДАЖІ ЗА МАРКАМИ ТА МІСЯЦЯМИ ===");
+            Console.Write($"Скільки марок показати (1–{brands.Length}): ");
+            string sizeRows = Console.ReadLine() ?? "";
+            Console.Write($"Скільки місяців показати (1–{months.Length}): ");
+            string sizeCols = Console.ReadLine() ?? "";
+
+            // розміри перевіряємо окремо: при помилці виходимо,
+            // нічого не малюючи
+            if (!int.TryParse(sizeRows, out int rows) || rows < 1 || rows > brands.Length)
+            {
+                Console.WriteLine($"Помилка: кількість марок — ціле число " +
+                                  $"від 1 до {brands.Length}.");
+                return;
+            }
+            if (!int.TryParse(sizeCols, out int cols) || cols < 1 || cols > months.Length)
+            {
+                Console.WriteLine($"Помилка: кількість місяців — ціле число " +
+                                  $"від 1 до {months.Length}.");
                 return;
             }
 
-            Console.ReadKey(true);
-            Console.Clear();
+            Console.WriteLine();
+
+            // підсумок стовпця накопичується поза рядковим циклом
+            int[] colSums = new int[cols];
+            int grand = 0;
+
+            Console.Write($"{"Марка",-13}");
+            for (int c = 0; c < cols; c++)
+            {
+                Console.Write($"{months[c],7}");
+            }
+            Console.WriteLine($"{"Разом",8}");
+            Console.WriteLine(new string('-', 13 + cols * 7 + 8));
+
+            for (int r = 0; r < rows; r++)
+            {
+                // підсумок рядка свій для кожної марки
+                int rowSum = 0;
+                Console.Write($"{brands[r],-13}");
+
+                for (int c = 0; c < cols; c++)
+                {
+                    int value = sales[r, c];
+                    Console.Write($"{value,7}");
+                    rowSum += value;
+                    colSums[c] += value;
+                }
+
+                Console.WriteLine($"{rowSum,8}");
+                grand += rowSum;
+            }
+
+            Console.WriteLine(new string('-', 13 + cols * 7 + 8));
+            Console.Write($"{"Всього",-13}");
+            for (int c = 0; c < cols; c++)
+            {
+                Console.Write($"{colSums[c],7}");
+            }
+            Console.WriteLine($"{grand,8}");
+
+            // найжвавіший місяць у вибраному діапазоні
+            int best = 0;
+            for (int c = 1; c < cols; c++)
+            {
+                if (colSums[c] > colSums[best])
+                {
+                    best = c;
+                }
+            }
+            Console.WriteLine($"Найбільше продано в місяці: {months[best]} — " +
+                              $"{colSums[best]} авто.");
+        }
+
+        // Таблиця платежу за кредитом: межі читаються тут,
+        // а сам платіж рахує CalculateMonthlyPayment
+        static void ShowCreditTable()
+        {
+            Console.WriteLine("=== ПЛАТІЖ ЗА АВТОКРЕДИТОМ ===");
+            Console.WriteLine($"Авто за {CarPrice:F0} $, аванс {AdvancePart:P0}, " +
+                              $"ставка {AnnualRate:P1} річних");
+            Console.Write("Початок строку, років: ");
+            string textFrom = Console.ReadLine() ?? "";
+            Console.Write("Кінець строку, років: ");
+            string textTo = Console.ReadLine() ?? "";
+            Console.Write("Крок, років: ");
+            string textStep = Console.ReadLine() ?? "";
+
+            if (!double.TryParse(textFrom, out double from) || from < 0.5 || from > 10)
+            {
+                Console.WriteLine("Помилка: початок строку — число від 0,5 до 10.");
+                return;
+            }
+            if (!double.TryParse(textTo, out double to) || to < from || to > 10)
+            {
+                Console.WriteLine("Помилка: кінець строку — число не менше початку " +
+                                  "і не більше 10.");
+                return;
+            }
+            if (!double.TryParse(textStep, out double step) || step < 0.1 || step > 5)
+            {
+                Console.WriteLine("Помилка: крок — число від 0,1 до 5.");
+                return;
+            }
+
+            // кредит — це ціна без авансу
+            double loan = CarPrice * (1 - AdvancePart);
+
+            Console.WriteLine();
+            Console.Write($"{"Строк, років",13}{"Місяців",9}{"Платіж, $",12}");
+            Console.WriteLine($"{"Усього, $",12}{"Переплата, $",13}");
+            Console.WriteLine(new string('-', 59));
+
+            // 1e-9 компенсує похибку double, інакше останній рядок
+            // для кроку 0,5 може зникнути через 5,4999999
+            for (double years = from; years <= to + 1e-9; years += step)
+            {
+                double monthCount = years * 12;
+                double payment = CalculateMonthlyPayment(loan, monthCount, AnnualRate);
+                double total = payment * monthCount;
+
+                Console.Write($"{years,13:F1}{monthCount,9:F0}{payment,12:F2}");
+                Console.WriteLine($"{total,12:F2}{total - loan,13:F2}");
+            }
+
+            Console.WriteLine(new string('-', 59));
+        }
+
+        // Ануїтетний платіж: P * r / (1 - (1 + r)^-n), де r — місячна ставка.
+        // Метод нічого не виводить, тому його можна викликати будь-де
+        static double CalculateMonthlyPayment(double loan, double months, double annualRate)
+        {
+            double monthRate = annualRate / 12;
+            return loan * monthRate / (1 - Math.Pow(1 + monthRate, -months));
         }
     }
 }
