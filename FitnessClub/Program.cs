@@ -58,6 +58,12 @@ namespace AutoSalon
             // UTF-8, інакше українські літери в консолі стають знаками питання
             Console.OutputEncoding = Encoding.UTF8;
 
+            // Ціни, які користувач вводить сам: масив на 100 клітинок
+            // і лічильник, скільки з них уже заповнено. Ці дві змінні
+            // живуть увесь час роботи програми й передаються в методи
+            double[] prices = new double[100];
+            int count = 0;
+
             bool running = true;
 
             // Меню крутиться, доки користувач не вибере 0
@@ -75,6 +81,11 @@ namespace AutoSalon
                     case "3": ShowAveragePrice(); Pause(); break;
                     case "4": RunSalesTable(); Pause(); break;
                     case "5": RunCreditTable(); Pause(); break;
+                    case "6":
+                        AddPrice(prices, ref count, ReadDouble("Ціна надходження, $: ", 1000, 200000));
+                        Pause();
+                        break;
+                    case "7": ShowPrices(prices, count); Pause(); break;
                     case "0": running = false; Console.WriteLine("До побачення!"); break;
                     default:
                         Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -95,6 +106,8 @@ namespace AutoSalon
             Console.WriteLine("3 — середня ціна за марками");
             Console.WriteLine("4 — продажі за марками та місяцями");
             Console.WriteLine("5 — платіж за автокредитом");
+            Console.WriteLine("6 — додати ціну надходження");
+            Console.WriteLine("7 — показати ціни надходжень");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -365,6 +378,47 @@ namespace AutoSalon
         {
             double monthRate = annualRate / 12;
             return loan * monthRate / (1 - Math.Pow(1 + monthRate, -months));
+        }
+
+        // Додає ціну в першу вільну клітинку масиву. Масив іде без ref —
+        // він посилальний, а лічильник int довелося б повертати окремо,
+        // тому його передаємо через ref: без ref збільшення забулося б
+        static void AddPrice(double[] prices, ref int count, double value)
+        {
+            if (count == prices.Length)
+            {
+                Console.WriteLine("Місця більше немає: масив на 100 цін заповнений.");
+                return;
+            }
+
+            prices[count] = value;
+            count++;
+
+            Console.WriteLine($"Додано {value:F2} $. Усього цін у списку: {count}.");
+        }
+
+        // Показує заповнену частину масиву таблицею з номерами.
+        // Нічого не питає: масив і лічильник прийшли параметрами
+        static void ShowPrices(double[] prices, int count)
+        {
+            Console.WriteLine("=== ЦІНИ НАДХОДЖЕНЬ ===");
+
+            if (count == 0)
+            {
+                Console.WriteLine("Список порожній: спочатку додайте ціну (п. 6).");
+                return;
+            }
+
+            Console.WriteLine($"{"№",5}{"Ціна, $",14}");
+            Console.WriteLine(new string('-', 19));
+
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine($"{i + 1,5}{prices[i],14:F2}");
+            }
+
+            Console.WriteLine(new string('-', 19));
+            Console.WriteLine($"Заповнено {count} з {prices.Length} клітинок масиву.");
         }
 
         // Читає дробове число й повертає його. Поки введення не число
