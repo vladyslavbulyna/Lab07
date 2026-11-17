@@ -86,6 +86,12 @@ namespace AutoSalon
                         Pause();
                         break;
                     case "7": ShowPrices(prices, count); Pause(); break;
+                    case "8": ShowPriceStatistics(prices, count); Pause(); break;
+                    case "9":
+                        int number = ReadInt("Номер ціни для видалення: ", 1, prices.Length);
+                        RemovePriceAt(prices, ref count, number);
+                        Pause();
+                        break;
                     case "0": running = false; Console.WriteLine("До побачення!"); break;
                     default:
                         Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -108,6 +114,8 @@ namespace AutoSalon
             Console.WriteLine("5 — платіж за автокредитом");
             Console.WriteLine("6 — додати ціну надходження");
             Console.WriteLine("7 — показати ціни надходжень");
+            Console.WriteLine("8 — статистика цін");
+            Console.WriteLine("9 — видалити ціну за номером");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -419,6 +427,93 @@ namespace AutoSalon
 
             Console.WriteLine(new string('-', 19));
             Console.WriteLine($"Заповнено {count} з {prices.Length} клітинок масиву.");
+        }
+
+        // Видаляє ціну із заданим номером: зсуває наступні елементи вліво
+        // й зменшує лічильник. Номер неправильний — повідомлення й вихід без змін
+        static void RemovePriceAt(double[] prices, ref int count, int index)
+        {
+            if (index < 1 || index > count)
+            {
+                Console.WriteLine($"Немає ціни №{index}: у списку {count}. Змін немає.");
+                return;
+            }
+
+            // зсув ліворуч: кожен наступний запис стає на місце видаленого
+            for (int i = index - 1; i < count - 1; i++)
+            {
+                prices[i] = prices[i + 1];
+            }
+
+            count--;
+
+            // останню клітинку затираємо, щоб старе значення не лишилося за лічильником
+            prices[count] = 0;
+
+            Console.WriteLine($"Видалено ціну №{index}. У списку: {count}.");
+        }
+
+        // Сума й середнє за заповненою частиною масиву. Два результати
+        // повертаються через out, бо return віддає лише одне значення
+        static void PriceStatistics(double[] prices, int count, out double sum, out double average)
+        {
+            sum = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                sum += prices[i];
+            }
+
+            // без перевірки count > 0 порожній список дав би ділення на нуль,
+            // а double тихо повернув би NaN і зіпсував подальші обчислення
+            average = count > 0 ? sum / count : 0;
+        }
+
+        // Найбільша ціна та її номер. Порожній список оброблено окремо:
+        // до prices[0] не звертаємось, поки count == 0
+        static void FindMaxPrice(double[] prices, int count, out double max, out int number)
+        {
+            max = 0;
+            number = 0;
+
+            if (count == 0)
+            {
+                return;
+            }
+
+            max = prices[0];
+            number = 1;
+
+            for (int i = 1; i < count; i++)
+            {
+                if (prices[i] > max)
+                {
+                    max = prices[i];
+                    number = i + 1;
+                }
+            }
+        }
+
+        // Підсумкові показники списку цін. Метод лише виводить:
+        // числа він отримує з out-параметрів інших методів
+        static void ShowPriceStatistics(double[] prices, int count)
+        {
+            Console.WriteLine("=== СТАТИСТИКА ЦІН ===");
+
+            // порожній список — окремий випадок, а не «нульове середнє»
+            if (count == 0)
+            {
+                Console.WriteLine("Список порожній: рахувати нема з чого.");
+                return;
+            }
+
+            PriceStatistics(prices, count, out double sum, out double average);
+            FindMaxPrice(prices, count, out double max, out int number);
+
+            Console.WriteLine($"Записів: {count}");
+            Console.WriteLine($"Сума: {sum:F2} $");
+            Console.WriteLine($"Середня ціна: {average:F2} $");
+            Console.WriteLine($"Найдорожче авто: {max:F2} $ (запис №{number})");
         }
 
         // Читає дробове число й повертає його. Поки введення не число
