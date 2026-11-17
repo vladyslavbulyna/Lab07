@@ -5,64 +5,74 @@ namespace AutoSalon
 {
     internal class Program
     {
-        // Довідник моделей. Автомобіль зберігає тільки код моделі,
-        // а назву й марку беремо звідси. Останній рядок — модель,
-        // яку зняли з обліку, тому в списку вона показується словами.
-        static int[] modelCodes = { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
-        static string[] modelNames = { "A4", "3 Series", "Corolla", "Golf", "E-Class", "Octavia",
-                                       "Focus", "Civic", "Superb" };
-        static string[] modelBrands = { "Audi", "BMW", "Toyota", "Volkswagen", "Mercedes",
-                                        "Skoda", "Ford", "Honda", "Skoda" };
-        static bool[] modelActual = { true, true, true, true, true, true, true, true, false };
-
-        // Автомобілі салону. Кожне поле сутності лежить в окремому масиві,
-        // а один номер означає той самий автомобіль у всіх масивах.
-        static string[] vin = {
-            "WAUBH48P5BA012345", "WBA5R11070FH12345", "JTDBR32E7P0123456",
-            "WVWZZZ1KZBM234567", "WDDHF8JB4MA345678", "TMBJF7NE2K0456789",
-            "WF0AXXGCDA5678901", "JHMFC1F3JX6789012", "TMBJJ7NP1H7901234"
-        };
-        static string[] carBrand = { "Audi", "BMW", "Toyota", "Volkswagen", "Mercedes", "Skoda",
-                                     "Ford", "Honda", "Skoda" };
-        static int[] carModel = { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
-        static int[] yearMade = { 2019, 2021, 2020, 2018, 2022, 2017, 2016, 2019, 2017 };
-        static int[] mileage = { 78000, 41000, 52000, 96000, 28000, 134000, 152000, 87000, 122000 };
-        static string[] color = { "Чорний", "Синій", "Білий", "Сірий", "Чорний", "Білий",
-                                  "Червоний", "Сірий", "Зелений" };
-        static double[] price = { 18900, 29400, 17300, 14250, 41800, 10900, 8900, 15600, 13500 };
-        static bool[] sold = { true, true, false, true, false, true, true, false, false };
-
-        // Продажі за дванадцять місяців: рядок — марка, стовпець — місяць.
-        static string[] brands = { "Audi", "BMW", "Toyota", "Volkswagen", "Mercedes", "Skoda",
-                                   "Ford", "Honda" };
-        static string[] months = { "Січ", "Лют", "Бер", "Кві", "Тра", "Чер", "Лип", "Сер", "Вер",
-                                   "Жов", "Лис", "Гру" };
-        static int[,] sales = {
-            { 3, 2, 4, 1, 5, 2, 3, 0, 4, 2, 1, 3 },
-            { 2, 1, 3, 2, 2, 4, 1, 2, 3, 1, 2, 2 },
-            { 5, 4, 6, 3, 7, 4, 5, 3, 6, 4, 3, 5 },
-            { 4, 3, 5, 2, 4, 3, 4, 1, 3, 3, 2, 4 },
-            { 1, 1, 2, 1, 1, 2, 1, 0, 2, 1, 1, 1 },
-            { 6, 5, 7, 4, 8, 5, 6, 4, 7, 5, 4, 6 },
-            { 3, 2, 3, 2, 2, 3, 2, 1, 3, 2, 2, 3 },
-            { 2, 2, 3, 1, 3, 2, 2, 1, 2, 2, 1, 2 }
-        };
-
         // Умови автокредиту, за якими табулюється платіж.
         const double CarPrice = 18500.0;
         const double AdvancePart = 0.20;
         const double AnnualRate = 0.149;
+
 
         static void Main(string[] args)
         {
             // UTF-8, інакше українські літери в консолі стають знаками питання
             Console.OutputEncoding = Encoding.UTF8;
 
-            // Ціни, які користувач вводить сам: масив на 100 клітинок
-            // і лічильник, скільки з них уже заповнено. Ці дві змінні
-            // живуть увесь час роботи програми й передаються в методи
+            // Довідник моделей і весь каталог тепер оголошені тут.
+            // Методи не беруть їх зі static-полів — усе приходить параметрами
+            // Довідник моделей. Автомобіль зберігає тільки код моделі,
+            // а назву й марку беремо звідси. Останній рядок — модель,
+            // яку зняли з обліку, тому в списку вона показується словами.
+            int[] modelCodes = { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+            string[] modelNames = { "A4", "3 Series", "Corolla", "Golf", "E-Class", "Octavia",
+                                    "Focus", "Civic", "Superb" };
+            string[] modelBrands = { "Audi", "BMW", "Toyota", "Volkswagen", "Mercedes", "Skoda",
+                                     "Ford", "Honda", "Skoda" };
+            bool[] modelActual = { true, true, true, true, true, true, true, true, false };
+
+            // Автомобілі салону. Кожне поле сутності лежить в окремому масиві,
+            // а один номер означає той самий автомобіль у всіх масивах.
+            string[] vin = {
+                "WAUBH48P5BA012345", "WBA5R11070FH12345", "JTDBR32E7P0123456",
+                "WVWZZZ1KZBM234567", "WDDHF8JB4MA345678", "TMBJF7NE2K0456789",
+                "WF0AXXGCDA5678901", "JHMFC1F3JX6789012", "TMBJJ7NP1H7901234"
+            };
+            string[] carBrand = { "Audi", "BMW", "Toyota", "Volkswagen", "Mercedes", "Skoda",
+                                  "Ford", "Honda", "Skoda" };
+            int[] carModel = { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+            int[] yearMade = { 2019, 2021, 2020, 2018, 2022, 2017, 2016, 2019, 2017 };
+            int[] mileage = { 78000, 41000, 52000, 96000, 28000, 134000, 152000, 87000, 122000 };
+            string[] color = { "Чорний", "Синій", "Білий", "Сірий", "Чорний", "Білий", "Червоний",
+                               "Сірий", "Зелений" };
+            double[] carPrice = { 18900, 29400, 17300, 14250, 41800, 10900, 8900, 15600, 13500 };
+            bool[] sold = { true, true, false, true, false, true, true, false, false };
+
+            // Продажі за дванадцять місяців: рядок — марка, стовпець — місяць.
+            string[] brands = { "Audi", "BMW", "Toyota", "Volkswagen", "Mercedes", "Skoda",
+                                "Ford", "Honda" };
+            string[] months = { "Січ", "Лют", "Бер", "Кві", "Тра", "Чер", "Лип", "Сер", "Вер",
+                                "Жов", "Лис", "Гру" };
+            int[,] sales = {
+                { 3, 2, 4, 1, 5, 2, 3, 0, 4, 2, 1, 3 },
+                { 2, 1, 3, 2, 2, 4, 1, 2, 3, 1, 2, 2 },
+                { 5, 4, 6, 3, 7, 4, 5, 3, 6, 4, 3, 5 },
+                { 4, 3, 5, 2, 4, 3, 4, 1, 3, 3, 2, 4 },
+                { 1, 1, 2, 1, 1, 2, 1, 0, 2, 1, 1, 1 },
+                { 6, 5, 7, 4, 8, 5, 6, 4, 7, 5, 4, 6 },
+                { 3, 2, 3, 2, 2, 3, 2, 1, 3, 2, 2, 3 },
+                { 2, 2, 3, 1, 3, 2, 2, 1, 2, 2, 1, 2 }
+            };
+
+
+            // Ціни, які користувач вводить сам: масив на 100 клітинок і лічильник
             double[] prices = new double[100];
             int count = 0;
+
+            // Назви моделей для списку рахуються один раз: код моделі
+            // перетворює на назву окремий метод
+            string[] modelNamesForList = new string[vin.Length];
+            for (int i = 0; i < vin.Length; i++)
+            {
+                modelNamesForList[i] = ModelName(carModel[i], modelCodes, modelNames, modelActual);
+            }
 
             bool running = true;
 
@@ -73,13 +83,20 @@ namespace AutoSalon
                 string choice = Console.ReadLine() ?? "";
                 Console.WriteLine();
 
-                // у switch тепер тільки виклики: що саме робиться, видно з назви методу
+                // у Main лишилися тільки виклики, а дані передаються параметрами
                 switch (choice)
                 {
                     case "1": ShowAbout(); Pause(); break;
-                    case "2": ShowCars(); Pause(); break;
-                    case "3": ShowAveragePrice(); Pause(); break;
-                    case "4": RunSalesTable(); Pause(); break;
+                    case "2":
+                        ShowCars(vin, carBrand, modelNamesForList, yearMade,
+                                 mileage, color, carPrice, sold);
+                        Pause();
+                        break;
+                    case "3":
+                        ShowAveragePrice(brands, carBrand, carPrice, sold, vin.Length);
+                        Pause();
+                        break;
+                    case "4": RunSalesTable(brands, months, sales); Pause(); break;
                     case "5": RunCreditTable(); Pause(); break;
                     case "6":
                         AddPrice(prices, ref count, ReadDouble("Ціна надходження, $: ", 1000, 200000));
@@ -92,6 +109,7 @@ namespace AutoSalon
                         RemovePriceAt(prices, ref count, number);
                         Pause();
                         break;
+                    case "10": ShowReferenceDemo(); Pause(); break;
                     case "0": running = false; Console.WriteLine("До побачення!"); break;
                     default:
                         Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -116,6 +134,7 @@ namespace AutoSalon
             Console.WriteLine("7 — показати ціни надходжень");
             Console.WriteLine("8 — статистика цін");
             Console.WriteLine("9 — видалити ціну за номером");
+            Console.WriteLine("10 — дослід: значиме та посилальне передавання");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -159,9 +178,11 @@ namespace AutoSalon
             Console.WriteLine("та кількість проданих авто за місяць.");
         }
 
-        // Список автомобілів. Назву моделі віддає ModelName,
-        // ціну зі знижкою — DiscountedPrice, а тут лишається тільки виведення
-        static void ShowCars()
+        // Список автомобілів. Усі масиви прийшли параметрами, назви моделей
+        // уже пораховані в Main, ціну зі знижкою рахує DiscountedPrice
+        static void ShowCars(string[] vin, string[] carBrand, string[] modelNamesForList,
+                             int[] yearMade, int[] mileage, string[] color,
+                             double[] carPrice, bool[] sold)
         {
             Console.WriteLine("=== СПИСОК АВТОМОБІЛІВ ===");
             Console.Write($"{"VIN",-19} {"Марка",-12} {"Модель",-16}{"Рік",7}{"Пробіг",10} ");
@@ -170,13 +191,12 @@ namespace AutoSalon
 
             for (int i = 0; i < vin.Length; i++)
             {
-                string modelName = ModelName(carModel[i]);
-                double finalPrice = DiscountedPrice(price[i], yearMade[i], mileage[i]);
+                double finalPrice = DiscountedPrice(carPrice[i], yearMade[i], mileage[i]);
                 string status = sold[i] ? "так" : "ні";
 
-                Console.Write($"{vin[i],-19} {carBrand[i],-12} {modelName,-16}");
-                Console.Write($"{yearMade[i],7}{mileage[i],10} ");
-                Console.Write($"{color[i],-10}{price[i],12:F2}");
+                Console.Write($"{vin[i],-19} {carBrand[i],-12} {modelNamesForList[i],-16}");
+                Console.Write($"{yearMade[i],7}");
+                Console.Write($"{mileage[i],10} {color[i],-10}{carPrice[i],12:F2}");
                 Console.WriteLine($"{finalPrice,12:F2}{status,10}");
             }
 
@@ -184,9 +204,9 @@ namespace AutoSalon
             Console.WriteLine($"Усього в салоні: {vin.Length} авто.");
         }
 
-        // Код моделі перетворюється на назву. Якщо код невідомий
-        // або модель зняли з обліку, повертаємо пояснення словами
-        static string ModelName(int code)
+        // Код моделі перетворюється на назву. Довідник прийшов параметрами,
+        // тому метод не залежить від жодного поля класу
+        static string ModelName(int code, int[] modelCodes, string[] modelNames, bool[] modelActual)
         {
             for (int j = 0; j < modelCodes.Length; j++)
             {
@@ -214,8 +234,10 @@ namespace AutoSalon
             return price * (1 - discount);
         }
 
-        // Середня ціна за марками: для кожної марки проходимо весь каталог
-        static void ShowAveragePrice()
+        // Середня ціна за марками: марки прийшли параметром,
+        // каталог теж, тому метод можна викликати для будь-якого набору даних
+        static void ShowAveragePrice(string[] brands, string[] carBrand, double[] carPrice,
+                                     bool[] sold, int count)
         {
             Console.WriteLine("=== СЕРЕДНЯ ЦІНА ЗА МАРКАМИ ===");
             Console.Write($"{"Марка",-14}{"Авто",7}{"Середня ціна",16}");
@@ -231,35 +253,35 @@ namespace AutoSalon
             {
                 double sum = 0;
                 double revenue = 0;
-                int count = 0;
+                int cars = 0;
                 int soldCount = 0;
 
-                for (int i = 0; i < carBrand.Length; i++)
+                for (int i = 0; i < count; i++)
                 {
                     if (carBrand[i] == brands[b])
                     {
-                        sum += price[i];
-                        count++;
+                        sum += carPrice[i];
+                        cars++;
 
                         if (sold[i])
                         {
-                            revenue += price[i];
+                            revenue += carPrice[i];
                             soldCount++;
                         }
                     }
                 }
 
                 // марка без жодного авто не дає середнього: ділити нема на що
-                if (count == 0)
+                if (cars == 0)
                 {
                     Console.WriteLine($"{brands[b],-14}{0,7}{"—",16}{0,9}{0.0,14:F2}");
                     continue;
                 }
 
-                Console.Write($"{brands[b],-14}{count,7}{sum / count,16:F2}");
+                Console.Write($"{brands[b],-14}{cars,7}{sum / cars,16:F2}");
                 Console.WriteLine($"{soldCount,9}{revenue,14:F2}");
 
-                allCars += count;
+                allCars += cars;
                 allSold += soldCount;
                 allSum += sum;
                 allRevenue += revenue;
@@ -272,7 +294,7 @@ namespace AutoSalon
         }
 
         // Збирає розміри таблиці: усе введення тут, малювання — у ShowSalesTable
-        static void RunSalesTable()
+        static void RunSalesTable(string[] brands, string[] months, int[,] sales)
         {
             Console.WriteLine("=== ПРОДАЖІ ЗА МАРКАМИ ТА МІСЯЦЯМИ ===");
 
@@ -280,12 +302,12 @@ namespace AutoSalon
             int cols = ReadInt($"Скільки місяців показати (1–{months.Length}): ", 1, months.Length);
 
             Console.WriteLine();
-            ShowSalesTable(rows, cols);
+            ShowSalesTable(brands, months, sales, rows, cols);
         }
 
         // Таблиця продажів малюється за готовими розмірами:
         // усередині вже нічого не питається
-        static void ShowSalesTable(int rows, int cols)
+        static void ShowSalesTable(string[] brands, string[] months, int[,] sales, int rows, int cols)
         {
             // підсумок стовпця накопичується поза рядковим циклом
             int[] colSums = new int[cols];
@@ -386,6 +408,57 @@ namespace AutoSalon
         {
             double monthRate = annualRate / 12;
             return loan * monthRate / (1 - Math.Pow(1 + monthRate, -months));
+        }
+
+        // Читає дробове число й повертає його. Поки введення не число
+        // або не входить у межі — повідомляє про помилку й питає знову.
+        // Крім підказки та повідомлень про помилку, метод нічого не друкує
+        static double ReadDouble(string prompt, double min, double max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = Console.ReadLine() ?? "";
+
+                if (!double.TryParse(text, out double value))
+                {
+                    Console.WriteLine("Помилка: це не число. Спробуйте ще раз.");
+                    continue;
+                }
+
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: число має бути від {min:F1} до {max:F1}.");
+                    continue;
+                }
+
+                return value;
+            }
+        }
+
+        // Те саме для цілих чисел: кількість рядків, стовпців і номер запису
+        // не може бути дробовим
+        static int ReadInt(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = Console.ReadLine() ?? "";
+
+                if (!int.TryParse(text, out int value))
+                {
+                    Console.WriteLine("Помилка: введіть ціле число. Спробуйте ще раз.");
+                    continue;
+                }
+
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
+                    continue;
+                }
+
+                return value;
+            }
         }
 
         // Додає ціну в першу вільну клітинку масиву. Масив іде без ref —
@@ -516,55 +589,49 @@ namespace AutoSalon
             Console.WriteLine($"Найдорожче авто: {max:F2} $ (запис №{number})");
         }
 
-        // Читає дробове число й повертає його. Поки введення не число
-        // або не входить у межі — повідомляє про помилку й питає знову.
-        // Крім підказки та повідомлень про помилку, метод нічого не друкує
-        static double ReadDouble(string prompt, double min, double max)
+        // Намагається збільшити int-параметр без ref. Метод отримав копію,
+        // тому в Main число не зміниться
+        static void TryIncrease(int summary)
         {
-            while (true)
-            {
-                Console.Write(prompt);
-                string text = Console.ReadLine() ?? "";
-
-                if (!double.TryParse(text, out double value))
-                {
-                    Console.WriteLine("Помилка: це не число. Спробуйте ще раз.");
-                    continue;
-                }
-
-                if (value < min || value > max)
-                {
-                    Console.WriteLine($"Помилка: число має бути від {min:F1} до {max:F1}.");
-                    continue;
-                }
-
-                return value;
-            }
+            summary = summary + 500;
         }
 
-        // Те саме для цілих чисел: кількість рядків і стовпців
-        // не може бути дробовою
-        static int ReadInt(string prompt, int min, int max)
+        // Те саме число, але через ref: метод працює з оригіналом
+        static void IncreaseRef(ref int summary)
         {
-            while (true)
-            {
-                Console.Write(prompt);
-                string text = Console.ReadLine() ?? "";
+            summary = summary + 500;
+        }
 
-                if (!int.TryParse(text, out int value))
-                {
-                    Console.WriteLine("Помилка: введіть ціле число. Спробуйте ще раз.");
-                    continue;
-                }
+        // Міняє елемент масиву. Масив посилальний, тому зміна клітинки
+        // видно в Main без ref і без return
+        static void IncreaseFirst(double[] prices)
+        {
+            prices[0] = prices[0] + 500;
+        }
 
-                if (value < min || value > max)
-                {
-                    Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
-                    continue;
-                }
+        // Пункт 10: дослід зі значимим і посилальним передаванням.
+        // Друкує стан до і після кожного виклику
+        static void ShowReferenceDemo()
+        {
+            Console.WriteLine("=== ДОСЛІД: ЗНАЧИМЕ ТА ПОСИЛАЛЬНЕ ПЕРЕДАВАННЯ ===");
 
-                return value;
-            }
+            int summary = 10000;
+            Console.WriteLine($"int summary до виклику: {summary}");
+
+            TryIncrease(summary);
+            Console.WriteLine($"після TryIncrease(summary): {summary}");
+            Console.WriteLine("   не змінилося: метод міняв копію, а не оригінал");
+
+            IncreaseRef(ref summary);
+            Console.WriteLine($"після IncreaseRef(ref summary): {summary}");
+            Console.WriteLine("   змінилося: працювали з оригіналом через ref");
+
+            double[] sample = { 12500.0, 18900.0, 24300.0 };
+            Console.WriteLine($"double[] sample[0] до виклику: {sample[0]:F2}");
+
+            IncreaseFirst(sample);
+            Console.WriteLine($"після IncreaseFirst(sample): {sample[0]:F2}");
+            Console.WriteLine("   змінилося: копіювалася лише адреса масиву, дані ті самі");
         }
     }
 }
