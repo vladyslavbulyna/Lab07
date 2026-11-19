@@ -30,6 +30,7 @@ namespace AutoSalon
                 Console.WriteLine("=== АВТОСАЛОН ===");
                 Console.WriteLine("1 — показати всі записи");
                 Console.WriteLine("2 — додати запис");
+                Console.WriteLine("3 — заповнити готовими даними");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -44,6 +45,10 @@ namespace AutoSalon
                         break;
                     case "2":
                         AddCar();
+                        Pause();
+                        break;
+                    case "3":
+                        FillDemo();
                         Pause();
                         break;
                     case "0":
@@ -151,6 +156,51 @@ namespace AutoSalon
             }
         }
 
+        static void FillDemo()
+        {
+            Console.WriteLine("=== ГОТОВІ ДАНІ ===");
+
+            Add("WAUBH48P5BA012345", "Audi", 1, 2019, 78000, "Чорний", 18900, true);
+            Add("WBA5R11070FH12345", "BMW", 2, 2021, 41000, "Синій", 29400, true);
+            Add("JTDBR32E7P0123456", "Toyota", 3, 2020, 52000, "Білий", 17300, false);
+            Add("WVWZZZ1KZBM234567", "Volkswagen", 4, 2018, 96000, "Сірий", 14250, true);
+            Add("WDDHF8JB4MA345678", "Mercedes", 5, 2022, 28000, "Чорний", 41800, false);
+            Add("TMBJF7NE2K0456789", "Skoda", 6, 2017, 134000, "Білий", 10900, true);
+
+            Console.WriteLine($"Додано 6 записів. Усього в сховищі: {count}.");
+        }
+
+        static double AveragePrice(double[] prices, int count)
+        {
+            if (count == 0)
+            {
+                return 0;
+            }
+
+            double sum = 0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += prices[i];
+            }
+
+            return sum / count;
+        }
+
+        static int SoldCount(bool[] sold, int count)
+        {
+            int result = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (sold[i])
+                {
+                    result++;
+                }
+            }
+
+            return result;
+        }
+
         static void ShowAll()
         {
             Console.WriteLine("=== СПИСОК АВТОМОБІЛІВ ===");
@@ -174,6 +224,8 @@ namespace AutoSalon
 
             Console.WriteLine(new string('-', 88));
             Console.WriteLine($"Записів: {count}.");
+            Console.WriteLine($"Середня ціна: {AveragePrice(prices, count):F0} $");
+            Console.WriteLine($"Продано: {SoldCount(sold, count)} із {count}");
         }
     }
 }
