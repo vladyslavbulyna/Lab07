@@ -30,6 +30,7 @@ namespace FitnessClub
             {
                 Console.WriteLine("=== ФІТНЕС-КЛУБ ===");
                 Console.WriteLine("1 — показати всі абонементи");
+                Console.WriteLine("2 — додати абонемент");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -43,7 +44,95 @@ namespace FitnessClub
                 }
 
                 if (choice == "1") ShowAll();
+                else if (choice == "2") AddSubscription();
                 else Console.WriteLine("Немає такого пункту.");
+            }
+        }
+
+        static void AddOne(string client, int typeCode, DateTime startDate, int monthCount, double price, bool isActive)
+        {
+            if (count == Capacity)
+            {
+                Console.WriteLine("Сховище заповнене.");
+                return;
+            }
+
+            ids[count] = nextId;
+            clients[count] = client;
+            typeCodes[count] = typeCode;
+            startDates[count] = startDate;
+            months[count] = monthCount;
+            prices[count] = price;
+            active[count] = isActive;
+            count++;
+            nextId++;
+        }
+
+        static void AddSubscription()
+        {
+            Console.WriteLine("=== ДОДАТИ АБОНЕМЕНТ ===");
+            if (count == Capacity)
+            {
+                Console.WriteLine("Сховище заповнене.");
+                return;
+            }
+
+            string client = ReadText("Прізвище клієнта: ");
+            int typeCode = ReadInt("Код типу абонемента (1–6): ", 1, 6);
+            DateTime startDate = ReadDate("Дата початку (дд.мм.рррр): ");
+            int monthCount = ReadInt("Кількість місяців (1–24): ", 1, 24);
+            double price = ReadDouble("Ціна, грн: ", 100, 100000);
+            int isActive = ReadInt("Активний? (1 — так, 0 — ні): ", 0, 1);
+
+            AddOne(client, typeCode, startDate, monthCount, price, isActive == 1);
+            Console.WriteLine($"Додано абонемент №{ids[count - 1]}.");
+        }
+
+        static string ReadText(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = (Console.ReadLine() ?? "").Trim();
+                if (text.Length > 0) return text;
+                Console.WriteLine("Поле не може бути порожнім.");
+            }
+        }
+
+        static int ReadInt(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                if (int.TryParse(Console.ReadLine(), out int value) && value >= min && value <= max)
+                    return value;
+                Console.WriteLine($"Потрібне ціле число від {min} до {max}.");
+            }
+        }
+
+        static double ReadDouble(string prompt, double min, double max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
+                if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
+                    && value >= min && value <= max)
+                    return value;
+                Console.WriteLine($"Потрібне число від {min} до {max}.");
+            }
+        }
+
+        static DateTime ReadDate(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = (Console.ReadLine() ?? "").Trim();
+                if (DateTime.TryParseExact(text, "dd.MM.yyyy", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out DateTime date))
+                    return date;
+                Console.WriteLine("Введіть дату у форматі дд.мм.рррр.");
             }
         }
 
