@@ -29,6 +29,7 @@ namespace AutoSalon
             {
                 Console.WriteLine("=== АВТОСАЛОН ===");
                 Console.WriteLine("1 — показати всі записи");
+                Console.WriteLine("2 — додати запис");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -39,6 +40,10 @@ namespace AutoSalon
                 {
                     case "1":
                         ShowAll();
+                        Pause();
+                        break;
+                    case "2":
+                        AddCar();
                         Pause();
                         break;
                     case "0":
@@ -64,6 +69,86 @@ namespace AutoSalon
 
             Console.ReadKey(true);
             Console.Clear();
+        }
+
+        static void AddCar()
+        {
+            Console.WriteLine("=== ДОДАТИ АВТОМОБІЛЬ ===");
+
+            if (count == Capacity)
+            {
+                Console.WriteLine("Сховище заповнене, додати більше не можна.");
+                return;
+            }
+
+            string vin = ReadText("VIN: ");
+            string brand = ReadText("Марка: ");
+            int model = ReadInt("Код моделі (1–9): ", 1, 9);
+            int year = ReadInt("Рік випуску (1990–2026): ", 1990, 2026);
+            int mileage = ReadInt("Пробіг, км (0–500000): ", 0, 500000);
+            string color = ReadText("Колір: ");
+            double price = ReadDouble("Ціна, $ (1000–1000000): ", 1000, 1000000);
+            bool isSold = ReadInt("Продано? (1 — так, 0 — ні): ", 0, 1) == 1;
+
+            Add(vin, brand, model, year, mileage, color, price, isSold);
+            Console.WriteLine($"Додано запис №{ids[count - 1]}.");
+        }
+
+        // єдине місце, де пишуться масиви
+        static void Add(string vin, string brand, int model, int year, int mileage,
+                        string color, double price, bool isSold)
+        {
+            ids[count] = nextId;
+            vins[count] = vin;
+            brands[count] = brand;
+            modelCodes[count] = model;
+            years[count] = year;
+            mileages[count] = mileage;
+            colors[count] = color;
+            prices[count] = price;
+            sold[count] = isSold;
+            count++;
+            nextId++;
+        }
+
+        static string ReadText(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = (Console.ReadLine() ?? "").Trim();
+                if (text.Length > 0)
+                {
+                    return text;
+                }
+                Console.WriteLine("Поле не може бути порожнім.");
+            }
+        }
+
+        static int ReadInt(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                if (int.TryParse(Console.ReadLine(), out int value) && value >= min && value <= max)
+                {
+                    return value;
+                }
+                Console.WriteLine($"Потрібне ціле число від {min} до {max}.");
+            }
+        }
+
+        static double ReadDouble(string prompt, double min, double max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                if (double.TryParse(Console.ReadLine(), out double value) && value >= min && value <= max)
+                {
+                    return value;
+                }
+                Console.WriteLine($"Потрібне число від {min} до {max}.");
+            }
         }
 
         static void ShowAll()
