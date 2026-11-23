@@ -223,6 +223,8 @@ namespace AutoSalon
 
             Console.WriteLine(new string('-', 88));
             Console.WriteLine($"Записів: {count}.");
+            Console.WriteLine($"Середня ціна: {AveragePrice(prices, count):F0} $");
+            Console.WriteLine($"Продано: {SoldCount(sold, count)} із {count}");
         }
 
         // Підсумок теми: середня ціна за заповненою частиною. Масиви й лічильник
@@ -242,6 +244,22 @@ namespace AutoSalon
             }
 
             return sum / count;
+        }
+
+        // Другий підсумок: скільки проданих авто серед записів.
+        static int SoldCount(bool[] sold, int count)
+        {
+            int result = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (sold[i])
+                {
+                    result++;
+                }
+            }
+
+            return result;
         }
     }
 }
