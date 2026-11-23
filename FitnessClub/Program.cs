@@ -127,14 +127,14 @@ namespace AutoSalon
                 return;
             }
 
-            Console.WriteLine($"{"№",4} {"VIN",-18}{"Марка",-12}{"Модель",7}{"Рік",6}{"Пробіг",8}{"Колір",10}{"Ціна",8}{"Продано",9}");
+            Console.WriteLine($"{"№",4}{"VIN",-19}{"Марка",-12}{"Модель",7}{"Рік",6}{"Пробіг",9}{"Колір",10}{"Ціна",8}{"Продано",9}");
             Console.WriteLine(new string('-', 82));
 
             // обхід тільки заповненої частини масивів
             for (int i = 0; i < count; i++)
             {
                 string mark = sold[i] ? "так" : "ні";
-                Console.WriteLine($"{ids[i],4} {vins[i],-18}{brands[i],-12}{modelCodes[i],7}{years[i],6}{mileages[i],8}{colors[i],10}{prices[i],8}{mark,9}");
+                Console.WriteLine($"{ids[i],4} {vins[i],-19}{brands[i],-12}{modelCodes[i],7}{years[i],6}{mileages[i],9}{colors[i],10}{prices[i],8}{mark,9}");
             }
 
             Console.WriteLine(new string('-', 82));
