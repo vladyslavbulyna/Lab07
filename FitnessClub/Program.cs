@@ -31,6 +31,7 @@ namespace FitnessClub
                 Console.WriteLine("=== ФІТНЕС-КЛУБ ===");
                 Console.WriteLine("1 — показати всі абонементи");
                 Console.WriteLine("2 — додати абонемент");
+                Console.WriteLine("3 — заповнити прикладами");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -45,8 +46,22 @@ namespace FitnessClub
 
                 if (choice == "1") ShowAll();
                 else if (choice == "2") AddSubscription();
+                else if (choice == "3") FillDemo();
                 else Console.WriteLine("Немає такого пункту.");
             }
+        }
+
+        static void FillDemo()
+        {
+            Console.WriteLine("=== ЗАПОВНИТИ ПРИКЛАДАМИ ===");
+            DateTime today = DateTime.Today;
+            AddOne("Коваль", 1, today.AddMonths(-1).AddDays(3), 1, 950.00, true);
+            AddOne("Петренко-Сидоренко", 3, today.AddMonths(-3).AddDays(5), 3, 2850.50, true);
+            AddOne("Пилип'юк", 4, today.AddDays(-10), 6, 5400.00, true);
+            AddOne("Мельник", 2, today.AddMonths(-2), 1, 1100.00, false);
+            AddOne("Шевченко", 5, today.AddDays(-20), 12, 11900.00, true);
+            AddOne("Бондар", 6, today.AddMonths(-6), 6, 3600.50, false);
+            Console.WriteLine($"Записів: {count}.");
         }
 
         static void AddOne(string client, int typeCode, DateTime startDate, int monthCount, double price, bool isActive)
