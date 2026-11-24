@@ -31,6 +31,7 @@ namespace AutoSalon
                 Console.WriteLine("=== АВТОСАЛОН ===");
                 Console.WriteLine("1 — показати всі записи");
                 Console.WriteLine("2 — додати запис");
+                Console.WriteLine("3 — заповнити прикладами");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -51,11 +52,51 @@ namespace AutoSalon
                 {
                     AddCar();
                 }
+                else if (choice == "3")
+                {
+                    FillDemo();
+                }
                 else
                 {
                     Console.WriteLine("Немає такого пункту.");
                 }
             }
+        }
+
+        // пункт меню 3: 5–7 готових записів, щоб не вводити все руками
+        static void FillDemo()
+        {
+            Console.WriteLine("=== ЗАПОВНИТИ ПРИКЛАДАМИ ===");
+            AddOne("ABM-101", "Toyota", 1, 2018, 85000, "Білий", 14500, 1);
+            AddOne("CDE-202", "BMW", 3, 2021, 30000, "Чорний", 27900, 0);
+            AddOne("KLM-303", "Audi", 4, 2019, 64000, "Сірий", 19800, 1);
+            AddOne("NOP-404", "Volkswagen", 2, 2017, 120000, "Синій", 11200, 0);
+            AddOne("QRS-505", "Renault", 6, 2015, 175000, "Червоний", 7600, 1);
+            AddOne("TUV-606", "Хюндай", 5, 2022, 15000, "Білий", 25400, 0);
+            Console.WriteLine($"Записів: {count}.");
+        }
+
+        // додавання без питань: ті самі перевірки, що й у ручному введенні
+        static void AddOne(string vin, string brand, int modelCode, int year, int mileage,
+                           string color, int price, int isSold)
+        {
+            if (count == Capacity)
+            {
+                Console.WriteLine("Сховище заповнене.");
+                return;
+            }
+
+            ids[count] = nextId;
+            vins[count] = vin;
+            brands[count] = brand;
+            modelCodes[count] = modelCode;
+            years[count] = year;
+            mileages[count] = mileage;
+            colors[count] = color;
+            prices[count] = price;
+            sold[count] = isSold == 1;
+            count++;
+            nextId++;
         }
 
         static void AddCar()
