@@ -33,6 +33,7 @@ namespace FitnessClub
                 Console.WriteLine("2 — додати абонемент");
                 Console.WriteLine("3 — знайти за частиною прізвища");
                 Console.WriteLine("4 — знайти за діапазоном ціни");
+                Console.WriteLine("5 — змінити абонемент");
                 Console.WriteLine("8 — заповнити прикладами");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
@@ -50,6 +51,7 @@ namespace FitnessClub
                 else if (choice == "2") AddSubscription();
                 else if (choice == "3") SearchByText();
                 else if (choice == "4") FindByPriceRange();
+                else if (choice == "5") EditSubscription();
                 else if (choice == "8") FillDemo();
                 else Console.WriteLine("Немає такого пункту.");
             }
@@ -258,6 +260,87 @@ namespace FitnessClub
                 if (ids[i] == id) return i;
             }
             return -1;
+        }
+
+        static void EditSubscription()
+        {
+            Console.WriteLine("=== ЗМІНИТИ АБОНЕМЕНТ ===");
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє.");
+                return;
+            }
+
+            int id = ReadInt("Номер абонемента: ", 1, int.MaxValue);
+            int index = FindIndexById(id);
+            if (index == -1)
+            {
+                Console.WriteLine($"Абонемента №{id} немає.");
+                return;
+            }
+
+            PrintTableHeader();
+            PrintSubscription(index);
+            Console.WriteLine("Порожній Enter лишає поле без змін.");
+
+            clients[index] = ReadOptionalText($"Прізвище [{clients[index]}]: ", clients[index]);
+            typeCodes[index] = ReadOptionalInt($"Код типу (1–6) [{typeCodes[index]}]: ", 1, 6, typeCodes[index]);
+            startDates[index] = ReadOptionalDate($"Дата початку [{startDates[index]:dd.MM.yyyy}]: ", startDates[index]);
+            months[index] = ReadOptionalInt($"Місяців (1–24) [{months[index]}]: ", 1, 24, months[index]);
+            prices[index] = ReadOptionalDouble($"Ціна, грн [{prices[index]:F2}]: ", 100, 100000, prices[index]);
+
+            int curActive = active[index] ? 1 : 0;
+            int newActive = ReadOptionalInt($"Активний? (1 — так, 0 — ні) [{curActive}]: ", 0, 1, curActive);
+            active[index] = newActive == 1;
+
+            Console.WriteLine($"Абонемент №{id} змінено.");
+            PrintTableHeader();
+            PrintSubscription(index);
+        }
+
+        static string ReadOptionalText(string prompt, string current)
+        {
+            Console.Write(prompt);
+            string text = (Console.ReadLine() ?? "").Trim();
+            return text.Length == 0 ? current : text;
+        }
+
+        static int ReadOptionalInt(string prompt, int min, int max, int current)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = (Console.ReadLine() ?? "").Trim();
+                if (text.Length == 0) return current;
+                if (int.TryParse(text, out int value) && value >= min && value <= max) return value;
+                Console.WriteLine($"Потрібне ціле число від {min} до {max} або порожній Enter.");
+            }
+        }
+
+        static double ReadOptionalDouble(string prompt, double min, double max, double current)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
+                if (text.Length == 0) return current;
+                if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
+                    && value >= min && value <= max) return value;
+                Console.WriteLine($"Потрібне число від {min} до {max} або порожній Enter.");
+            }
+        }
+
+        static DateTime ReadOptionalDate(string prompt, DateTime current)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = (Console.ReadLine() ?? "").Trim();
+                if (text.Length == 0) return current;
+                if (DateTime.TryParseExact(text, "dd.MM.yyyy", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out DateTime date)) return date;
+                Console.WriteLine("Формат дати дд.мм.рррр або порожній Enter.");
+            }
         }
     }
 }
