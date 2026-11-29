@@ -35,7 +35,8 @@ namespace AutoSalon
                 Console.WriteLine("4 — знайти за діапазоном ціни");
                 Console.WriteLine("5 — змінити запис");
                 Console.WriteLine("6 — видалити запис");
-                Console.WriteLine("7 — заповнити прикладами");
+                Console.WriteLine("7 — підсумки");
+                Console.WriteLine("8 — заповнити прикладами");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -74,6 +75,10 @@ namespace AutoSalon
                 }
                 else if (choice == "7")
                 {
+                    ShowTotals();
+                }
+                else if (choice == "8")
+                {
                     FillDemo();
                 }
                 else
@@ -83,7 +88,7 @@ namespace AutoSalon
             }
         }
 
-        // пункт меню 5: 5–7 готових записів, щоб не вводити все руками
+        // пункт меню 8: 5–7 готових записів, щоб не вводити все руками
         static void FillDemo()
         {
             Console.WriteLine("=== ЗАПОВНИТИ ПРИКЛАДАМИ ===");
@@ -96,7 +101,7 @@ namespace AutoSalon
             Console.WriteLine($"Записів: {count}.");
         }
 
-        // додавання без питань: ті самі перевірки, що й у ручному введенні
+        // додавання готового запису: масиви пишуться в одному місці, як і в AddCar
         static void AddOne(string vin, string brand, int modelCode, int year, int mileage,
                            string color, int price, int isSold)
         {
@@ -171,7 +176,8 @@ namespace AutoSalon
             while (true)
             {
                 Console.Write(prompt);
-                if (int.TryParse(Console.ReadLine(), out int value) && value >= min && value <= max)
+                if (int.TryParse(Console.ReadLine(), out int value)
+                    && value >= min && value <= max)
                 {
                     return value;
                 }
@@ -199,21 +205,24 @@ namespace AutoSalon
 
             Console.WriteLine(new string('-', 85));
             Console.WriteLine($"Записів: {count}.");
-            Console.WriteLine($"Середня ціна: {AveragePrice(prices, count)} $");
-            Console.WriteLine($"Продано: {SoldCount(sold, count)} із {count}");
+            Console.WriteLine("Підсумки — пункт меню 7.");
         }
 
         // шапка й один рядок таблиці — щоб пошук і список виводили однаково
         static void PrintTableHeader()
         {
-            Console.WriteLine($"{"№",4} {"VIN",-19}{"Марка",-12}{"Модель",7}{"Рік",6}{"Пробіг",9}{"Колір",10}{"Ціна",8}{"Продано",9}");
+            Console.WriteLine(
+                $"{"№",4} {"VIN",-19}{"Марка",-12}{"Модель",7}{"Рік",6}"
+                + $"{"Пробіг",9}{"Колір",10}{"Ціна",8}{"Продано",9}");
             Console.WriteLine(new string('-', 85));
         }
 
         static void PrintCar(int i)
         {
             string mark = sold[i] ? "так" : "ні";
-            Console.WriteLine($"{ids[i],4} {vins[i],-19}{brands[i],-12}{modelCodes[i],7}{years[i],6}{mileages[i],9}{colors[i],10}{prices[i],8}{mark,9}");
+            Console.WriteLine(
+                $"{ids[i],4} {vins[i],-19}{brands[i],-12}{modelCodes[i],7}{years[i],6}"
+                + $"{mileages[i],9}{colors[i],10}{prices[i],8}{mark,9}");
         }
 
         // пункт 3: пошук за частиною марки, чутливий до регістру (як у теорії)
@@ -353,14 +362,19 @@ namespace AutoSalon
             // номер (ids) не редагується ніколи, тому його тут немає
             vins[index] = ReadOptionalText($"VIN [{vins[index]}]: ", vins[index]);
             brands[index] = ReadOptionalText($"Марка [{brands[index]}]: ", brands[index]);
-            modelCodes[index] = ReadOptionalInt($"Код моделі (1–9) [{modelCodes[index]}]: ", 1, 9, modelCodes[index]);
-            years[index] = ReadOptionalInt($"Рік (1990–2026) [{years[index]}]: ", 1990, 2026, years[index]);
-            mileages[index] = ReadOptionalInt($"Пробіг, км [{mileages[index]}]: ", 0, 500000, mileages[index]);
+            modelCodes[index] = ReadOptionalInt(
+                $"Код моделі (1–9) [{modelCodes[index]}]: ", 1, 9, modelCodes[index]);
+            years[index] = ReadOptionalInt(
+                $"Рік (1990–2026) [{years[index]}]: ", 1990, 2026, years[index]);
+            mileages[index] = ReadOptionalInt(
+                $"Пробіг, км [{mileages[index]}]: ", 0, 500000, mileages[index]);
             colors[index] = ReadOptionalText($"Колір [{colors[index]}]: ", colors[index]);
-            prices[index] = ReadOptionalInt($"Ціна, $ [{prices[index]}]: ", 1000, 1000000, prices[index]);
+            prices[index] = ReadOptionalInt(
+                $"Ціна, $ [{prices[index]}]: ", 1000, 1000000, prices[index]);
 
-            int isSold = ReadOptionalInt($"Продано? (1 — так, 0 — ні) [{(sold[index] ? 1 : 0)}]: ",
-                                         0, 1, sold[index] ? 1 : 0);
+            int isSold = ReadOptionalInt(
+                $"Продано? (1 — так, 0 — ні) [{(sold[index] ? 1 : 0)}]: ",
+                0, 1, sold[index] ? 1 : 0);
             sold[index] = isSold == 1;
 
             Console.WriteLine($"Запис №{id} змінено.");
@@ -390,7 +404,8 @@ namespace AutoSalon
                     return value;
                 }
 
-                Console.WriteLine($"Потрібне ціле число від {min} до {max} або порожній Enter.");
+                Console.WriteLine(
+                    $"Потрібне ціле число від {min} до {max} або порожній Enter.");
             }
         }
 
@@ -443,30 +458,78 @@ namespace AutoSalon
             Console.WriteLine($"Запис №{id} видалено. Лишилося записів: {count}.");
         }
 
-        // підсумок теми: середня ціна. Нічого не друкує, лише повертає число.
-        static int AveragePrice(int[] prices, int count)
+        // пункт 7: підсумки за один прохід масиву
+        static void ShowTotals()
         {
-            if (count == 0) return 0;   // ділення на нуль не буде
+            Console.WriteLine("=== ПІДСУМКИ ===");
 
-            int sum = 0;
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє — підсумків немає.");
+                return;
+            }
+
+            int records, soldCount, soldTotal;
+            int maxPrice, maxId, minPrice, minId;
+            double average;
+
+            // усі величини рахуються в одному циклі й повертаються через out
+            CalcTotals(prices, sold, ids, count,
+                       out records, out soldCount, out soldTotal,
+                       out maxPrice, out maxId, out minPrice, out minId,
+                       out average);
+
+            Console.WriteLine($"Записів: {records}");
+            Console.WriteLine($"Продано автомобілів: {soldCount}");
+            Console.WriteLine($"Загальна вартість проданих: {soldTotal} $");
+            Console.WriteLine($"Найдорожчий: №{maxId} — {maxPrice} $");
+            Console.WriteLine($"Найдешевший: №{minId} — {minPrice} $");
+            Console.WriteLine($"Середня ціна: {average:F2} $");
+        }
+
+        // один прохід: сума, підсумок за умовою, максимум, мінімум і середнє
+        static void CalcTotals(int[] prices, bool[] sold, int[] ids, int count,
+                               out int records, out int soldCount, out int soldTotal,
+                               out int maxPrice, out int maxId,
+                               out int minPrice, out int minId, out double average)
+        {
+            records = count;
+            soldCount = 0;
+            soldTotal = 0;
+
+            // починаємо з першого елемента, а не з нуля: у даних бувають від'ємні числа
+            maxPrice = prices[0];
+            maxId = ids[0];
+            minPrice = prices[0];
+            minId = ids[0];
+
+            double sum = 0;
+
             for (int i = 0; i < count; i++)
             {
                 sum += prices[i];
+
+                if (sold[i])
+                {
+                    soldCount++;
+                    soldTotal += prices[i];
+                }
+
+                if (prices[i] > maxPrice)
+                {
+                    maxPrice = prices[i];
+                    maxId = ids[i];
+                }
+
+                if (prices[i] < minPrice)
+                {
+                    minPrice = prices[i];
+                    minId = ids[i];
+                }
             }
 
-            return sum / count;
-        }
-
-        // скільки авто продано
-        static int SoldCount(bool[] sold, int count)
-        {
-            int result = 0;
-            for (int i = 0; i < count; i++)
-            {
-                if (sold[i]) result++;
-            }
-
-            return result;
+            // count > 0 перевірено в ShowTotals, тому ділення безпечне
+            average = sum / count;
         }
     }
 }
