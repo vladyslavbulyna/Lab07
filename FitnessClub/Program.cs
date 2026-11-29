@@ -34,7 +34,8 @@ namespace AutoSalon
                 Console.WriteLine("3 — знайти за частиною марки");
                 Console.WriteLine("4 — знайти за діапазоном ціни");
                 Console.WriteLine("5 — змінити запис");
-                Console.WriteLine("6 — заповнити прикладами");
+                Console.WriteLine("6 — видалити запис");
+                Console.WriteLine("7 — заповнити прикладами");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -68,6 +69,10 @@ namespace AutoSalon
                     EditCar();
                 }
                 else if (choice == "6")
+                {
+                    DeleteCar();
+                }
+                else if (choice == "7")
                 {
                     FillDemo();
                 }
@@ -387,6 +392,55 @@ namespace AutoSalon
 
                 Console.WriteLine($"Потрібне ціле число від {min} до {max} або порожній Enter.");
             }
+        }
+
+        // пункт 6: видалення зі зсувом усіх паралельних масивів
+        static void DeleteCar()
+        {
+            Console.WriteLine("=== ВИДАЛИТИ ЗАПИС ===");
+
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє — видаляти немає чого.");
+                return;
+            }
+
+            int id = ReadInt("Номер запису: ", 1, int.MaxValue);
+            int index = FindIndexById(ids, count, id);
+
+            if (index == -1)
+            {
+                Console.WriteLine($"Запису №{id} немає.");
+                return;
+            }
+
+            // видалення підтверджують, щоб не втратити запис випадково
+            Console.Write($"Видалити запис №{id} ({brands[index]} {vins[index]})? (так/ні): ");
+            string answer = (Console.ReadLine() ?? "").Trim().ToLower();
+
+            if (answer != "так")
+            {
+                Console.WriteLine("Скасовано.");
+                return;
+            }
+
+            // зсуваємо всі масиви в одному циклі: інакше поля записів перемішаються
+            for (int i = index; i < count - 1; i++)
+            {
+                ids[i] = ids[i + 1];
+                vins[i] = vins[i + 1];
+                brands[i] = brands[i + 1];
+                modelCodes[i] = modelCodes[i + 1];
+                years[i] = years[i + 1];
+                mileages[i] = mileages[i + 1];
+                colors[i] = colors[i + 1];
+                prices[i] = prices[i + 1];
+                sold[i] = sold[i + 1];
+            }
+
+            // остання комірка тепер поза count — її перезапише наступне додавання
+            count--;
+            Console.WriteLine($"Запис №{id} видалено. Лишилося записів: {count}.");
         }
 
         // підсумок теми: середня ціна. Нічого не друкує, лише повертає число.
