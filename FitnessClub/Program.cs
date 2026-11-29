@@ -1,4 +1,4 @@
-// Автосалон, лабораторна 10 (варіант 16). Облік машин на паралельних масивах.
+// Автосалон, лабораторна 11 (варіант 16). Пошук, зміна, видалення й підсумки.
 using System;
 using System.Text;
 
@@ -31,7 +31,9 @@ namespace AutoSalon
                 Console.WriteLine("=== АВТОСАЛОН ===");
                 Console.WriteLine("1 — показати всі записи");
                 Console.WriteLine("2 — додати запис");
-                Console.WriteLine("3 — заповнити прикладами");
+                Console.WriteLine("3 — знайти за частиною марки");
+                Console.WriteLine("4 — знайти за діапазоном ціни");
+                Console.WriteLine("5 — заповнити прикладами");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -54,6 +56,14 @@ namespace AutoSalon
                 }
                 else if (choice == "3")
                 {
+                    FindByBrand();
+                }
+                else if (choice == "4")
+                {
+                    FindByPriceRange();
+                }
+                else if (choice == "5")
+                {
                     FillDemo();
                 }
                 else
@@ -63,7 +73,7 @@ namespace AutoSalon
             }
         }
 
-        // пункт меню 3: 5–7 готових записів, щоб не вводити все руками
+        // пункт меню 5: 5–7 готових записів, щоб не вводити все руками
         static void FillDemo()
         {
             Console.WriteLine("=== ЗАПОВНИТИ ПРИКЛАДАМИ ===");
@@ -169,20 +179,129 @@ namespace AutoSalon
                 return;
             }
 
-            Console.WriteLine($"{"№",4}{"VIN",-19}{"Марка",-12}{"Модель",7}{"Рік",6}{"Пробіг",9}{"Колір",10}{"Ціна",8}{"Продано",9}");
-            Console.WriteLine(new string('-', 82));
+            PrintTableHeader();
 
             // обхід тільки заповненої частини масивів
             for (int i = 0; i < count; i++)
             {
-                string mark = sold[i] ? "так" : "ні";
-                Console.WriteLine($"{ids[i],4} {vins[i],-19}{brands[i],-12}{modelCodes[i],7}{years[i],6}{mileages[i],9}{colors[i],10}{prices[i],8}{mark,9}");
+                PrintCar(i);
             }
 
-            Console.WriteLine(new string('-', 82));
+            Console.WriteLine(new string('-', 85));
             Console.WriteLine($"Записів: {count}.");
             Console.WriteLine($"Середня ціна: {AveragePrice(prices, count)} $");
             Console.WriteLine($"Продано: {SoldCount(sold, count)} із {count}");
+        }
+
+        // шапка й один рядок таблиці — щоб пошук і список виводили однаково
+        static void PrintTableHeader()
+        {
+            Console.WriteLine($"{"№",4} {"VIN",-19}{"Марка",-12}{"Модель",7}{"Рік",6}{"Пробіг",9}{"Колір",10}{"Ціна",8}{"Продано",9}");
+            Console.WriteLine(new string('-', 85));
+        }
+
+        static void PrintCar(int i)
+        {
+            string mark = sold[i] ? "так" : "ні";
+            Console.WriteLine($"{ids[i],4} {vins[i],-19}{brands[i],-12}{modelCodes[i],7}{years[i],6}{mileages[i],9}{colors[i],10}{prices[i],8}{mark,9}");
+        }
+
+        // пункт 3: пошук за частиною марки, чутливий до регістру (як у теорії)
+        static void FindByBrand()
+        {
+            Console.WriteLine("=== ПОШУК ЗА МАРКОЮ ===");
+
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє — шукати немає в чому.");
+                return;
+            }
+
+            Console.Write("Частина назви марки: ");
+            string query = (Console.ReadLine() ?? "").Trim();
+
+            if (query.Length == 0)
+            {
+                Console.WriteLine("Рядок пошуку порожній.");
+                return;
+            }
+
+            int found = 0;
+            bool headerPrinted = false;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (brands[i].Contains(query))
+                {
+                    // шапку друкуємо лише тоді, коли є бодай один збіг
+                    if (!headerPrinted)
+                    {
+                        PrintTableHeader();
+                        headerPrinted = true;
+                    }
+
+                    PrintCar(i);
+                    found++;
+                }
+            }
+
+            if (found == 0)
+            {
+                Console.WriteLine($"Збігів за «{query}» немає.");
+                return;
+            }
+
+            Console.WriteLine(new string('-', 85));
+            Console.WriteLine($"Знайдено записів: {found}.");
+        }
+
+        // пункт 4: пошук за діапазоном ціни з перевіркою нижньої межі
+        static void FindByPriceRange()
+        {
+            Console.WriteLine("=== ПОШУК ЗА ЦІНОЮ ===");
+
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє — шукати немає в чому.");
+                return;
+            }
+
+            int from = ReadInt("Ціна від, $: ", 0, 1000000);
+            int to = ReadInt("Ціна до, $: ", 0, 1000000);
+
+            // інакше пошук мовчки нічого не знайде, і помилку важко помітити
+            if (from > to)
+            {
+                Console.WriteLine("Нижня межа більша за верхню — пошук скасовано.");
+                return;
+            }
+
+            int found = 0;
+            bool headerPrinted = false;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (prices[i] >= from && prices[i] <= to)
+                {
+                    if (!headerPrinted)
+                    {
+                        PrintTableHeader();
+                        headerPrinted = true;
+                    }
+
+                    PrintCar(i);
+                    found++;
+                }
+            }
+
+            if (found == 0)
+            {
+                Console.WriteLine($"У діапазоні {from}–{to} $ записів немає.");
+                return;
+            }
+
+            Console.WriteLine(new string('-', 85));
+            Console.WriteLine($"Знайдено записів: {found}.");
         }
 
         // підсумок теми: середня ціна. Нічого не друкує, лише повертає число.
