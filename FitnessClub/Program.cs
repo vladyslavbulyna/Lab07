@@ -33,7 +33,8 @@ namespace AutoSalon
                 Console.WriteLine("2 — додати запис");
                 Console.WriteLine("3 — знайти за частиною марки");
                 Console.WriteLine("4 — знайти за діапазоном ціни");
-                Console.WriteLine("5 — заповнити прикладами");
+                Console.WriteLine("5 — змінити запис");
+                Console.WriteLine("6 — заповнити прикладами");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -63,6 +64,10 @@ namespace AutoSalon
                     FindByPriceRange();
                 }
                 else if (choice == "5")
+                {
+                    EditCar();
+                }
+                else if (choice == "6")
                 {
                     FillDemo();
                 }
@@ -302,6 +307,86 @@ namespace AutoSalon
 
             Console.WriteLine(new string('-', 85));
             Console.WriteLine($"Знайдено записів: {found}.");
+        }
+
+        // лінійний пошук за номером: повертає індекс або -1
+        static int FindIndexById(int[] ids, int count, int id)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (ids[i] == id) return i;
+            }
+
+            return -1;
+        }
+
+        // пункт 5: зміна запису; порожній Enter лишає поле як було
+        static void EditCar()
+        {
+            Console.WriteLine("=== ЗМІНИТИ ЗАПИС ===");
+
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє — змінювати немає чого.");
+                return;
+            }
+
+            int id = ReadInt("Номер запису: ", 1, int.MaxValue);
+            int index = FindIndexById(ids, count, id);
+
+            if (index == -1)
+            {
+                Console.WriteLine($"Запису №{id} немає.");
+                return;
+            }
+
+            Console.WriteLine("Поточний запис:");
+            PrintTableHeader();
+            PrintCar(index);
+            Console.WriteLine("Порожній Enter лишає поле без змін.");
+
+            // номер (ids) не редагується ніколи, тому його тут немає
+            vins[index] = ReadOptionalText($"VIN [{vins[index]}]: ", vins[index]);
+            brands[index] = ReadOptionalText($"Марка [{brands[index]}]: ", brands[index]);
+            modelCodes[index] = ReadOptionalInt($"Код моделі (1–9) [{modelCodes[index]}]: ", 1, 9, modelCodes[index]);
+            years[index] = ReadOptionalInt($"Рік (1990–2026) [{years[index]}]: ", 1990, 2026, years[index]);
+            mileages[index] = ReadOptionalInt($"Пробіг, км [{mileages[index]}]: ", 0, 500000, mileages[index]);
+            colors[index] = ReadOptionalText($"Колір [{colors[index]}]: ", colors[index]);
+            prices[index] = ReadOptionalInt($"Ціна, $ [{prices[index]}]: ", 1000, 1000000, prices[index]);
+
+            int isSold = ReadOptionalInt($"Продано? (1 — так, 0 — ні) [{(sold[index] ? 1 : 0)}]: ",
+                                         0, 1, sold[index] ? 1 : 0);
+            sold[index] = isSold == 1;
+
+            Console.WriteLine($"Запис №{id} змінено.");
+            PrintTableHeader();
+            PrintCar(index);
+        }
+
+        // порожній Enter означає «лишити поточне значення»
+        static string ReadOptionalText(string prompt, string current)
+        {
+            Console.Write(prompt);
+            string text = (Console.ReadLine() ?? "").Trim();
+            return text.Length == 0 ? current : text;
+        }
+
+        static int ReadOptionalInt(string prompt, int min, int max, int current)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = (Console.ReadLine() ?? "").Trim();
+
+                if (text.Length == 0) return current;
+
+                if (int.TryParse(text, out int value) && value >= min && value <= max)
+                {
+                    return value;
+                }
+
+                Console.WriteLine($"Потрібне ціле число від {min} до {max} або порожній Enter.");
+            }
         }
 
         // підсумок теми: середня ціна. Нічого не друкує, лише повертає число.
