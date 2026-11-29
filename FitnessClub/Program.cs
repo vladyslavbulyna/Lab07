@@ -1,4 +1,4 @@
-// Фітнес-клуб, лабораторна 10 (варіант 3). Сутність: Абонемент на паралельних масивах.
+// Фітнес-клуб, лабораторна 11 (варіант 3). Пошук, зміна, видалення й підсумки.
 using System;
 using System.Globalization;
 using System.Text;
@@ -31,7 +31,9 @@ namespace FitnessClub
                 Console.WriteLine("=== ФІТНЕС-КЛУБ ===");
                 Console.WriteLine("1 — показати всі абонементи");
                 Console.WriteLine("2 — додати абонемент");
-                Console.WriteLine("3 — заповнити прикладами");
+                Console.WriteLine("3 — знайти за частиною прізвища");
+                Console.WriteLine("4 — знайти за діапазоном ціни");
+                Console.WriteLine("8 — заповнити прикладами");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -46,7 +48,9 @@ namespace FitnessClub
 
                 if (choice == "1") ShowAll();
                 else if (choice == "2") AddSubscription();
-                else if (choice == "3") FillDemo();
+                else if (choice == "3") SearchByText();
+                else if (choice == "4") FindByPriceRange();
+                else if (choice == "8") FillDemo();
                 else Console.WriteLine("Немає такого пункту.");
             }
         }
@@ -181,6 +185,79 @@ namespace FitnessClub
             string status = active[i] ? "активний" : "закритий";
             Console.WriteLine(
                 $"{ids[i],4} {clients[i],-18} {typeCodes[i],5} {startDates[i]:dd.MM.yyyy} {months[i],5} {prices[i],11:F2} {status,9}");
+        }
+
+        static void SearchByText()
+        {
+            Console.WriteLine("=== ПОШУК ЗА ПРІЗВИЩЕМ ===");
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє.");
+                return;
+            }
+
+            Console.Write("Частина прізвища: ");
+            string query = (Console.ReadLine() ?? "").Trim();
+            if (query.Length == 0)
+            {
+                Console.WriteLine("Рядок пошуку порожній.");
+                return;
+            }
+
+            int found = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (clients[i].Contains(query))
+                {
+                    if (found == 0) PrintTableHeader();
+                    PrintSubscription(i);
+                    found++;
+                }
+            }
+
+            if (found == 0) Console.WriteLine($"Збігів за «{query}» немає.");
+            else Console.WriteLine($"Знайдено записів: {found}.");
+        }
+
+        static void FindByPriceRange()
+        {
+            Console.WriteLine("=== ПОШУК ЗА ЦІНОЮ ===");
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє.");
+                return;
+            }
+
+            double from = ReadDouble("Ціна від, грн: ", 0, 100000);
+            double to = ReadDouble("Ціна до, грн: ", 0, 100000);
+            if (from > to)
+            {
+                Console.WriteLine("Нижня межа більша за верхню.");
+                return;
+            }
+
+            int found = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (prices[i] >= from && prices[i] <= to)
+                {
+                    if (found == 0) PrintTableHeader();
+                    PrintSubscription(i);
+                    found++;
+                }
+            }
+
+            if (found == 0) Console.WriteLine($"У діапазоні {from:F2}–{to:F2} грн записів немає.");
+            else Console.WriteLine($"Знайдено записів: {found}.");
+        }
+
+        static int FindIndexById(int id)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (ids[i] == id) return i;
+            }
+            return -1;
         }
     }
 }
