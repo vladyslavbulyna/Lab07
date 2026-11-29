@@ -34,6 +34,7 @@ namespace FitnessClub
                 Console.WriteLine("3 — знайти за частиною прізвища");
                 Console.WriteLine("4 — знайти за діапазоном ціни");
                 Console.WriteLine("5 — змінити абонемент");
+                Console.WriteLine("6 — видалити абонемент");
                 Console.WriteLine("8 — заповнити прикладами");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
@@ -52,6 +53,7 @@ namespace FitnessClub
                 else if (choice == "3") SearchByText();
                 else if (choice == "4") FindByPriceRange();
                 else if (choice == "5") EditSubscription();
+                else if (choice == "6") DeleteSubscription();
                 else if (choice == "8") FillDemo();
                 else Console.WriteLine("Немає такого пункту.");
             }
@@ -341,6 +343,44 @@ namespace FitnessClub
                     DateTimeStyles.None, out DateTime date)) return date;
                 Console.WriteLine("Формат дати дд.мм.рррр або порожній Enter.");
             }
+        }
+
+        static void DeleteSubscription()
+        {
+            Console.WriteLine("=== ВИДАЛИТИ АБОНЕМЕНТ ===");
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє.");
+                return;
+            }
+
+            int id = ReadInt("Номер абонемента: ", 1, int.MaxValue);
+            int index = FindIndexById(id);
+            if (index == -1)
+            {
+                Console.WriteLine($"Абонемента №{id} немає.");
+                return;
+            }
+
+            Console.Write($"Видалити абонемент №{id} ({clients[index]})? (так/ні): ");
+            if ((Console.ReadLine() ?? "").Trim().ToLower() != "так")
+            {
+                Console.WriteLine("Скасовано.");
+                return;
+            }
+
+            for (int i = index; i < count - 1; i++)
+            {
+                ids[i] = ids[i + 1];
+                clients[i] = clients[i + 1];
+                typeCodes[i] = typeCodes[i + 1];
+                startDates[i] = startDates[i + 1];
+                months[i] = months[i + 1];
+                prices[i] = prices[i + 1];
+                active[i] = active[i + 1];
+            }
+            count--;
+            Console.WriteLine($"Абонемент №{id} видалено. Лишилося: {count}.");
         }
     }
 }
