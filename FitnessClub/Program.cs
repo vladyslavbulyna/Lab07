@@ -35,6 +35,7 @@ namespace FitnessClub
                 Console.WriteLine("4 — знайти за діапазоном ціни");
                 Console.WriteLine("5 — змінити абонемент");
                 Console.WriteLine("6 — видалити абонемент");
+                Console.WriteLine("7 — підсумки");
                 Console.WriteLine("8 — заповнити прикладами");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
@@ -54,6 +55,7 @@ namespace FitnessClub
                 else if (choice == "4") FindByPriceRange();
                 else if (choice == "5") EditSubscription();
                 else if (choice == "6") DeleteSubscription();
+                else if (choice == "7") ShowTotals();
                 else if (choice == "8") FillDemo();
                 else Console.WriteLine("Немає такого пункту.");
             }
@@ -381,6 +383,51 @@ namespace FitnessClub
             }
             count--;
             Console.WriteLine($"Абонемент №{id} видалено. Лишилося: {count}.");
+        }
+
+        static void ShowTotals()
+        {
+            Console.WriteLine("=== ПІДСУМКИ ===");
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє.");
+                return;
+            }
+
+            int activeCount = 0;
+            int endingSoon = 0;
+            double totalSum = 0;
+            double maxPrice = prices[0];
+            double minPrice = prices[0];
+            int maxId = ids[0];
+            int minId = ids[0];
+
+            DateTime today = DateTime.Today;
+            DateTime weekAhead = today.AddDays(7);
+
+            for (int i = 0; i < count; i++)
+            {
+                totalSum += prices[i];
+                if (active[i])
+                {
+                    activeCount++;
+                    DateTime endDate = startDates[i].AddMonths(months[i]);
+                    if (endDate >= today && endDate <= weekAhead)
+                    {
+                        endingSoon++;
+                    }
+                }
+                if (prices[i] > maxPrice) { maxPrice = prices[i]; maxId = ids[i]; }
+                if (prices[i] < minPrice) { minPrice = prices[i]; minId = ids[i]; }
+            }
+
+            Console.WriteLine($"Усього абонементів: {count}");
+            Console.WriteLine($"Активних: {activeCount}");
+            Console.WriteLine($"Добігають кінця протягом тижня: {endingSoon}");
+            Console.WriteLine($"Загальна вартість: {totalSum:F2} грн");
+            Console.WriteLine($"Найдорожчий: №{maxId} — {maxPrice:F2} грн");
+            Console.WriteLine($"Найдешевший: №{minId} — {minPrice:F2} грн");
+            Console.WriteLine($"Середня ціна: {totalSum / count:F2} грн");
         }
     }
 }
