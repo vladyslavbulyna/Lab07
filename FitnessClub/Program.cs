@@ -1,4 +1,4 @@
-// Фітнес-клуб, лабораторна 11 (варіант 3). Пошук, зміна, видалення й підсумки.
+// Фітнес-клуб, лабораторна 12 (варіант 3). Довідник типів абонементів і зведена таблиця.
 using System;
 using System.Globalization;
 using System.Text;
@@ -8,6 +8,7 @@ namespace FitnessClub
     internal class Program
     {
         const int Capacity = 100;
+        const int CatCapacity = 20;
 
         // паралельні масиви сутності «Абонемент» (7 полів)
         static int[] ids = new int[Capacity];
@@ -20,6 +21,13 @@ namespace FitnessClub
 
         static int count = 0;
         static int nextId = 1;
+
+        // довідник типів абонементів
+        static int[] catIds = new int[CatCapacity];
+        static string[] catNames = new string[CatCapacity];
+        static bool[] catActive = new bool[CatCapacity];
+        static int catCount = 0;
+        static int nextCatId = 1;
 
         static void Main(string[] args)
         {
@@ -37,6 +45,9 @@ namespace FitnessClub
                 Console.WriteLine("6 — видалити абонемент");
                 Console.WriteLine("7 — підсумки");
                 Console.WriteLine("8 — заповнити прикладами");
+                Console.WriteLine("9 — довідник типів абонементів");
+                Console.WriteLine("10 — додати тип у довідник");
+                Console.WriteLine("11 — вимкнути тип у довіднику");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -57,6 +68,9 @@ namespace FitnessClub
                 else if (choice == "6") DeleteSubscription();
                 else if (choice == "7") ShowTotals();
                 else if (choice == "8") FillDemo();
+                else if (choice == "9") ShowCategories();
+                else if (choice == "10") AddCategory();
+                else if (choice == "11") DisableCategory();
                 else Console.WriteLine("Немає такого пункту.");
             }
         }
@@ -64,6 +78,15 @@ namespace FitnessClub
         static void FillDemo()
         {
             Console.WriteLine("=== ЗАПОВНИТИ ПРИКЛАДАМИ ===");
+            if (catCount == 0)
+            {
+                AddCategoryOne("Ранковий", true);
+                AddCategoryOne("Денний", true);
+                AddCategoryOne("Повний день", true);
+                AddCategoryOne("Безліміт", true);
+                AddCategoryOne("VIP", true);
+                AddCategoryOne("Студентський", false);
+            }
             DateTime today = DateTime.Today;
             AddOne("Коваль", 1, today.AddMonths(-1).AddDays(3), 1, 950.00, true);
             AddOne("Петренко-Сидоренко", 3, today.AddMonths(-3).AddDays(5), 3, 2850.50, true);
@@ -91,6 +114,102 @@ namespace FitnessClub
             active[count] = isActive;
             count++;
             nextId++;
+        }
+
+        static void AddCategoryOne(string name, bool isActive)
+        {
+            if (catCount == CatCapacity) return;
+            catIds[catCount] = nextCatId;
+            catNames[catCount] = name;
+            catActive[catCount] = isActive;
+            catCount++;
+            nextCatId++;
+        }
+
+        static void ShowCategories()
+        {
+            Console.WriteLine("=== ДОВІДНИК ТИПІВ АБОНЕМЕНТІВ ===");
+            if (catCount == 0)
+            {
+                Console.WriteLine("Довідник порожній.");
+                return;
+            }
+
+            Console.WriteLine($"{"Код",4} {"Назва",-18} {"Статус",-10}");
+            Console.WriteLine(new string('-', 34));
+            for (int i = 0; i < catCount; i++)
+            {
+                string status = catActive[i] ? "Активний" : "Вимкнений";
+                Console.WriteLine($"{catIds[i],4} {catNames[i],-18} {status,-10}");
+            }
+        }
+
+        static void AddCategory()
+        {
+            Console.WriteLine("=== ДОДАТИ ТИП АБОНЕМЕНТА ===");
+            if (catCount == CatCapacity)
+            {
+                Console.WriteLine("Довідник заповнений.");
+                return;
+            }
+
+            string name = ReadText("Назва типу: ");
+            for (int i = 0; i < catCount; i++)
+            {
+                if (catNames[i].ToLower() == name.ToLower())
+                {
+                    Console.WriteLine("Такий тип уже є в довіднику.");
+                    return;
+                }
+            }
+
+            AddCategoryOne(name, true);
+            Console.WriteLine($"Тип «{name}» додано з кодом {nextCatId - 1}.");
+        }
+
+        static void DisableCategory()
+        {
+            Console.WriteLine("=== ВИМКНУТИ ТИП АБОНЕМЕНТА ===");
+            if (catCount == 0)
+            {
+                Console.WriteLine("Довідник порожній.");
+                return;
+            }
+
+            ShowCategories();
+            int id = ReadInt("Код типу для вимкнення: ", 1, 100);
+            int idx = CategoryIndex(id);
+            if (idx == -1)
+            {
+                Console.WriteLine("Тип не знайдено.");
+                return;
+            }
+            if (!catActive[idx])
+            {
+                Console.WriteLine("Цей тип уже вимкнений.");
+                return;
+            }
+
+            catActive[idx] = false;
+            Console.WriteLine($"Тип «{catNames[idx]}» вимкнено.");
+        }
+
+        static int CategoryIndex(int id)
+        {
+            for (int i = 0; i < catCount; i++)
+            {
+                if (catIds[i] == id) return i;
+            }
+            return -1;
+        }
+
+        static string CategoryName(int id)
+        {
+            for (int i = 0; i < catCount; i++)
+            {
+                if (catIds[i] == id) return catNames[i];
+            }
+            return "(невідомий)";
         }
 
         static void AddSubscription()
