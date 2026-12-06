@@ -212,6 +212,34 @@ namespace FitnessClub
             return "(невідомий)";
         }
 
+        static int ChooseActiveCategoryId()
+        {
+            int activeCount = 0;
+            Console.WriteLine("Доступні типи абонементів:");
+            for (int i = 0; i < catCount; i++)
+            {
+                if (catActive[i])
+                {
+                    Console.WriteLine($"  {catIds[i]} — {catNames[i]}");
+                    activeCount++;
+                }
+            }
+
+            if (activeCount == 0)
+            {
+                Console.WriteLine("Немає активних типів. Спочатку додайте тип у довідник.");
+                return -1;
+            }
+
+            while (true)
+            {
+                int id = ReadInt("Оберіть код типу: ", 1, int.MaxValue);
+                int idx = CategoryIndex(id);
+                if (idx != -1 && catActive[idx]) return id;
+                Console.WriteLine("Такого коду немає або тип вимкнений.");
+            }
+        }
+
         static void AddSubscription()
         {
             Console.WriteLine("=== ДОДАТИ АБОНЕМЕНТ ===");
@@ -221,8 +249,10 @@ namespace FitnessClub
                 return;
             }
 
+            int typeCode = ChooseActiveCategoryId();
+            if (typeCode == -1) return;
+
             string client = ReadText("Прізвище клієнта: ");
-            int typeCode = ReadInt("Код типу абонемента (1–6): ", 1, 6);
             DateTime startDate = ReadDate("Дата початку (дд.мм.рррр): ");
             int monthCount = ReadInt("Кількість місяців (1–24): ", 1, 24);
             double price = ReadDouble("Ціна, грн: ", 100, 100000);
@@ -301,15 +331,16 @@ namespace FitnessClub
         static void PrintTableHeader()
         {
             Console.WriteLine(
-                $"{"№",4} {"Клієнт",-18} {"Тип",5} {"Початок",10} {"Міс.",5} {"Ціна, грн",11} {"Статус",9}");
-            Console.WriteLine(new string('-', 76));
+                $"{"№",4} {"Клієнт",-18} {"Тип",-14} {"Початок",10} {"Міс.",5} {"Ціна, грн",11} {"Статус",9}");
+            Console.WriteLine(new string('-', 82));
         }
 
         static void PrintSubscription(int i)
         {
             string status = active[i] ? "активний" : "закритий";
+            string typeName = CategoryName(typeCodes[i]);
             Console.WriteLine(
-                $"{ids[i],4} {clients[i],-18} {typeCodes[i],5} {startDates[i]:dd.MM.yyyy} {months[i],5} {prices[i],11:F2} {status,9}");
+                $"{ids[i],4} {clients[i],-18} {typeName,-14} {startDates[i]:dd.MM.yyyy} {months[i],5} {prices[i],11:F2} {status,9}");
         }
 
         static void SearchByText()
@@ -407,7 +438,9 @@ namespace FitnessClub
             Console.WriteLine("Порожній Enter лишає поле без змін.");
 
             clients[index] = ReadOptionalText($"Прізвище [{clients[index]}]: ", clients[index]);
-            typeCodes[index] = ReadOptionalInt($"Код типу (1–6) [{typeCodes[index]}]: ", 1, 6, typeCodes[index]);
+            Console.WriteLine($"Поточний тип: {CategoryName(typeCodes[index])}");
+            int newType = ChooseActiveCategoryId();
+            if (newType != -1) typeCodes[index] = newType;
             startDates[index] = ReadOptionalDate($"Дата початку [{startDates[index]:dd.MM.yyyy}]: ", startDates[index]);
             months[index] = ReadOptionalInt($"Місяців (1–24) [{months[index]}]: ", 1, 24, months[index]);
             prices[index] = ReadOptionalDouble($"Ціна, грн [{prices[index]:F2}]: ", 100, 100000, prices[index]);
