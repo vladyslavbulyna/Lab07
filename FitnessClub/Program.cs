@@ -48,6 +48,7 @@ namespace FitnessClub
                 Console.WriteLine("9 — довідник типів абонементів");
                 Console.WriteLine("10 — додати тип у довідник");
                 Console.WriteLine("11 — вимкнути тип у довіднику");
+                Console.WriteLine("12 — зведена таблиця");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -71,6 +72,7 @@ namespace FitnessClub
                 else if (choice == "9") ShowCategories();
                 else if (choice == "10") AddCategory();
                 else if (choice == "11") DisableCategory();
+                else if (choice == "12") ShowPivotTable();
                 else Console.WriteLine("Немає такого пункту.");
             }
         }
@@ -580,6 +582,94 @@ namespace FitnessClub
             Console.WriteLine($"Найдорожчий: №{maxId} — {maxPrice:F2} грн");
             Console.WriteLine($"Найдешевший: №{minId} — {minPrice:F2} грн");
             Console.WriteLine($"Середня ціна: {totalSum / count:F2} грн");
+        }
+
+        static void ShowPivotTable()
+        {
+            Console.WriteLine("=== ЗВЕДЕНА ТАБЛИЦЯ (ТИП x ТРИВАЛІСТЬ) ===");
+            if (catCount == 0)
+            {
+                Console.WriteLine("Довідник типів порожній.");
+                return;
+            }
+
+            Console.WriteLine("1 — кількість абонементів");
+            Console.WriteLine("2 — сума вартостей (грн)");
+            int mode = ReadInt("Оберіть режим: ", 1, 2);
+            bool bySum = mode == 2;
+
+            double[,] grid = BuildGrid(bySum);
+            Console.WriteLine();
+            PrintPivotTable(grid, bySum);
+        }
+
+        static int MonthsColumn(int m)
+        {
+            if (m <= 1) return 0;
+            if (m <= 3) return 1;
+            if (m <= 6) return 2;
+            return 3;
+        }
+
+        static double[,] BuildGrid(bool bySum)
+        {
+            double[,] grid = new double[catCount, 4];
+            for (int k = 0; k < count; k++)
+            {
+                int row = CategoryIndex(typeCodes[k]);
+                int col = MonthsColumn(months[k]);
+                if (row >= 0)
+                {
+                    if (bySum) grid[row, col] += prices[k];
+                    else grid[row, col]++;
+                }
+            }
+            return grid;
+        }
+
+        static void PrintPivotTable(double[,] grid, bool bySum)
+        {
+            int rows = grid.GetLength(0);
+            int cols = grid.GetLength(1);
+            string[] headers = { "1 міс", "2-3 міс", "4-6 міс", "7+ міс" };
+
+            Console.Write($"{"Тип",-14} |");
+            for (int j = 0; j < cols; j++) Console.Write($"{headers[j],10}");
+            Console.WriteLine($" | {"Разом",10}");
+            Console.WriteLine(new string('-', 16 + cols * 10 + 13));
+
+            double[] colTotals = new double[cols];
+            double sumOfRows = 0;
+
+            for (int i = 0; i < rows; i++)
+            {
+                double rowTotal = 0;
+                Console.Write($"{catNames[i],-14} |");
+                for (int j = 0; j < cols; j++)
+                {
+                    rowTotal += grid[i, j];
+                    colTotals[j] += grid[i, j];
+                    if (bySum) Console.Write($"{grid[i, j],10:F0}");
+                    else Console.Write($"{(int)grid[i, j],10}");
+                }
+                if (bySum) Console.WriteLine($" | {rowTotal,10:F0}");
+                else Console.WriteLine($" | {(int)rowTotal,10}");
+                sumOfRows += rowTotal;
+            }
+
+            Console.WriteLine(new string('-', 16 + cols * 10 + 13));
+            Console.Write($"{"Всього:",-14} |");
+            double sumOfCols = 0;
+            for (int j = 0; j < cols; j++)
+            {
+                if (bySum) Console.Write($"{colTotals[j],10:F0}");
+                else Console.Write($"{(int)colTotals[j],10}");
+                sumOfCols += colTotals[j];
+            }
+            if (bySum) Console.WriteLine($" | {sumOfCols,10:F0}");
+            else Console.WriteLine($" | {(int)sumOfCols,10}");
+
+            Console.WriteLine($"\nПеревірка: сума рядків ({sumOfRows:F0}) == сума стовпців ({sumOfCols:F0})");
         }
     }
 }
