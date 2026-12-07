@@ -191,7 +191,7 @@ namespace FitnessClub
             for (int i = 0; i < catCount; i++)
             {
                 string status = catActive[i] ? "Активний" : "Вимкнений";
-                Console.WriteLine($"{catIds[i],4} {catNames[i],-18} {status,-10}");
+                Console.WriteLine($"{catIds[i],4} {Fit(catNames[i], 18)} {status,-10}");
             }
         }
 
@@ -204,7 +204,7 @@ namespace FitnessClub
                 return;
             }
 
-            string name = ReadText("Назва типу: ", 2, 50);
+            string name = ReadName("Назва типу: ", 50);
             for (int i = 0; i < catCount; i++)
             {
                 if (catNames[i].ToLower() == name.ToLower())
@@ -303,7 +303,7 @@ namespace FitnessClub
             int typeCode = ChooseActiveCategoryId();
             if (typeCode == -1) return;
 
-            string client = ReadText("Прізвище клієнта: ", 2, 50);
+            string client = ReadName("Прізвище клієнта: ", 50);
             DateTime startDate = ReadDate("Дата початку (дд.мм.рррр): ");
             int monthCount = ReadInt("Кількість місяців (1–24): ", 1, 24);
             double price = ReadDouble("Ціна, грн: ", 100, 100000);
@@ -318,7 +318,7 @@ namespace FitnessClub
             while (true)
             {
                 Console.Write(prompt);
-                string text = ReadLineSafe().Trim();
+                string text = Normalize(ReadLineSafe());
                 if (text.Length < minLength)
                 {
                     Console.WriteLine($"Треба щонайменше {minLength} символи.");
@@ -327,6 +327,26 @@ namespace FitnessClub
                 if (text.Length > maxLength)
                 {
                     Console.WriteLine($"Не більше {maxLength} символів.");
+                    continue;
+                }
+                return text;
+            }
+        }
+
+        static string ReadName(string prompt, int maxLength)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = Normalize(ReadLineSafe());
+                if (text.Length > maxLength)
+                {
+                    Console.WriteLine($"Не більше {maxLength} символів.");
+                    continue;
+                }
+                if (!LooksLikeName(text))
+                {
+                    Console.WriteLine("Дозволені лише літери, пробіли, дефіси й апострофи (мінімум 2 літери).");
                     continue;
                 }
                 return text;
@@ -406,7 +426,7 @@ namespace FitnessClub
             string status = active[i] ? "активний" : "закритий";
             string typeName = CategoryName(typeCodes[i]);
             Console.WriteLine(
-                $"{ids[i],4} {clients[i],-18} {typeName,-14} {startDates[i]:dd.MM.yyyy} {months[i],5} {prices[i],11:F2} {status,9}");
+                $"{ids[i],4} {Fit(clients[i], 18)} {Fit(typeName, 14)} {startDates[i]:dd.MM.yyyy} {months[i],5} {prices[i],11:F2} {status,9}");
         }
 
         static void SearchByText()
@@ -503,7 +523,7 @@ namespace FitnessClub
             PrintSubscription(index);
             Console.WriteLine("Порожній Enter лишає поле без змін.");
 
-            clients[index] = ReadOptionalText($"Прізвище [{clients[index]}]: ", clients[index]);
+            clients[index] = ReadOptionalName($"Прізвище [{clients[index]}]: ", clients[index], 50);
             Console.WriteLine($"Поточний тип: {CategoryName(typeCodes[index])}");
             int newType = ChooseActiveCategoryId();
             if (newType != -1) typeCodes[index] = newType;
@@ -520,11 +540,25 @@ namespace FitnessClub
             PrintSubscription(index);
         }
 
-        static string ReadOptionalText(string prompt, string current)
+        static string ReadOptionalName(string prompt, string current, int maxLength)
         {
-            Console.Write(prompt);
-            string text = ReadLineSafe().Trim();
-            return text.Length == 0 ? current : text;
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = Normalize(ReadLineSafe());
+                if (text.Length == 0) return current;
+                if (text.Length > maxLength)
+                {
+                    Console.WriteLine($"Не більше {maxLength} символів.");
+                    continue;
+                }
+                if (!LooksLikeName(text))
+                {
+                    Console.WriteLine("Дозволені лише літери, пробіли, дефіси й апострофи (мінімум 2 літери).");
+                    continue;
+                }
+                return text;
+            }
         }
 
         static int ReadOptionalInt(string prompt, int min, int max, int current)
@@ -708,7 +742,7 @@ namespace FitnessClub
             for (int i = 0; i < rows; i++)
             {
                 double rowTotal = 0;
-                Console.Write($"{catNames[i],-14} |");
+                Console.Write($"{Fit(catNames[i], 14)} |");
                 for (int j = 0; j < cols; j++)
                 {
                     rowTotal += grid[i, j];
