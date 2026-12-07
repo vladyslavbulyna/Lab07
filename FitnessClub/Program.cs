@@ -429,17 +429,36 @@ namespace FitnessClub
                 $"{ids[i],4} {Fit(clients[i], 18)} {Fit(typeName, 14)} {startDates[i]:dd.MM.yyyy} {months[i],5} {prices[i],11:F2} {status,9}");
         }
 
+        static bool Matches(string text, string query, bool startsOnly)
+        {
+            if (startsOnly) return text.StartsWith(query, StringComparison.OrdinalIgnoreCase);
+            return text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        static string AppendField(string list, string field)
+        {
+            if (list.Length == 0) return field;
+            return list + ", " + field;
+        }
+
+        // пошук без урахування регістру за всіма текстовими полями з перемикачем режиму
         static void SearchByText()
         {
-            Console.WriteLine("=== ПОШУК ЗА ПРІЗВИЩЕМ ===");
+            Console.WriteLine("=== ПОШУК ЗА ТЕКСТОМ ===");
             if (count == 0)
             {
                 Console.WriteLine("Сховище порожнє.");
                 return;
             }
 
-            Console.Write("Частина прізвища: ");
-            string query = ReadLineSafe().Trim();
+            Console.WriteLine("Режим пошуку:");
+            Console.WriteLine("1 — будь-де в рядку");
+            Console.WriteLine("2 — тільки з початку значення");
+            int mode = ReadInt("Оберіть режим: ", 1, 2);
+            bool startsOnly = mode == 2;
+
+            Console.Write("Запит для пошуку: ");
+            string query = Normalize(ReadLineSafe());
             if (query.Length == 0)
             {
                 Console.WriteLine("Рядок пошуку порожній.");
@@ -449,16 +468,32 @@ namespace FitnessClub
             int found = 0;
             for (int i = 0; i < count; i++)
             {
-                if (clients[i].Contains(query))
+                string typeName = CategoryName(typeCodes[i]);
+                string status = active[i] ? "активний" : "закритий";
+                string matched = "";
+
+                if (Matches(clients[i], query, startsOnly))
+                    matched = AppendField(matched, "Прізвище");
+                if (Matches(typeName, query, startsOnly))
+                    matched = AppendField(matched, "Тип абонемента");
+                if (Matches(status, query, startsOnly))
+                    matched = AppendField(matched, "Статус");
+
+                if (matched.Length > 0)
                 {
                     if (found == 0) PrintTableHeader();
                     PrintSubscription(i);
+                    Console.WriteLine($"     -> збіг у полі: {matched}");
                     found++;
                 }
             }
 
             if (found == 0) Console.WriteLine($"Збігів за «{query}» немає.");
-            else Console.WriteLine($"Знайдено записів: {found}.");
+            else
+            {
+                Console.WriteLine(new string('-', 82));
+                Console.WriteLine($"Знайдено записів: {found}.");
+            }
         }
 
         static void FindByPriceRange()
