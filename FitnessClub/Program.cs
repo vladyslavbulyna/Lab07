@@ -1,4 +1,4 @@
-// Фітнес-клуб, лабораторна 12 (варіант 3). Довідник типів абонементів і зведена таблиця.
+// Фітнес-клуб, лабораторна 13 (варіант 3). Сутність: Абонемент.
 using System;
 using System.Globalization;
 using System.Text;
@@ -19,8 +19,8 @@ namespace FitnessClub
         static double[] prices = new double[Capacity];
         static bool[] active = new bool[Capacity];
 
-        static int count = 0;
-        static int nextId = 1;
+        static int count = 0;   // скільки абонементів збережено
+        static int nextId = 1;  // номер для наступного абонемента
 
         // довідник типів абонементів
         static int[] catIds = new int[CatCapacity];
@@ -39,7 +39,7 @@ namespace FitnessClub
                 Console.WriteLine("=== ФІТНЕС-КЛУБ ===");
                 Console.WriteLine("1 — показати всі абонементи");
                 Console.WriteLine("2 — додати абонемент");
-                Console.WriteLine("3 — знайти за частиною прізвища");
+                Console.WriteLine("3 — пошук за текстом");
                 Console.WriteLine("4 — знайти за діапазоном ціни");
                 Console.WriteLine("5 — змінити абонемент");
                 Console.WriteLine("6 — видалити абонемент");
@@ -52,7 +52,7 @@ namespace FitnessClub
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
-                string choice = (Console.ReadLine() ?? "").Trim();
+                string choice = ReadLineSafe().Trim();
                 Console.WriteLine();
 
                 if (choice == "0")
@@ -77,6 +77,54 @@ namespace FitnessClub
             }
         }
 
+        static string ReadLineSafe()
+        {
+            return Console.ReadLine() ?? "";
+        }
+
+        // нормалізація: прибирає крайні пробіли й стискає подвійні всередині
+        static string Normalize(string input)
+        {
+            if (input == null) return "";
+
+            string result = input.Trim();
+            while (result.Contains("  "))
+            {
+                result = result.Replace("  ", " ");
+            }
+            return result;
+        }
+
+        // обрізання задовгого значення з трикрапкою і доповнення короткого
+        static string Fit(string value, int width)
+        {
+            if (value == null) value = "";
+            if (value.Length <= width) return value.PadRight(width);
+            return value.Substring(0, width - 1) + "…";
+        }
+
+        // перевірка прізвища або назви: тільки літери, пробіли, дефіс і апостроф, мінімум 2 літери
+        static bool LooksLikeName(string value)
+        {
+            if (value == null || value.Length < 2) return false;
+
+            int letters = 0;
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                if (char.IsLetter(c))
+                {
+                    letters++;
+                }
+                else if (c != ' ' && c != '-' && c != '\'' && c != '’')
+                {
+                    return false;
+                }
+            }
+            return letters >= 2;
+        }
+
+        // заповнення 6 готовими абонементами для перевірки
         static void FillDemo()
         {
             Console.WriteLine("=== ЗАПОВНИТИ ПРИКЛАДАМИ ===");
@@ -89,6 +137,7 @@ namespace FitnessClub
                 AddCategoryOne("VIP", true);
                 AddCategoryOne("Студентський", false);
             }
+
             DateTime today = DateTime.Today;
             AddOne("Коваль", 1, today.AddMonths(-1).AddDays(3), 1, 950.00, true);
             AddOne("Петренко-Сидоренко", 3, today.AddMonths(-3).AddDays(5), 3, 2850.50, true);
@@ -155,7 +204,7 @@ namespace FitnessClub
                 return;
             }
 
-            string name = ReadText("Назва типу: ");
+            string name = ReadText("Назва типу: ", 2, 50);
             for (int i = 0; i < catCount; i++)
             {
                 if (catNames[i].ToLower() == name.ToLower())
@@ -254,7 +303,7 @@ namespace FitnessClub
             int typeCode = ChooseActiveCategoryId();
             if (typeCode == -1) return;
 
-            string client = ReadText("Прізвище клієнта: ");
+            string client = ReadText("Прізвище клієнта: ", 2, 50);
             DateTime startDate = ReadDate("Дата початку (дд.мм.рррр): ");
             int monthCount = ReadInt("Кількість місяців (1–24): ", 1, 24);
             double price = ReadDouble("Ціна, грн: ", 100, 100000);
@@ -264,14 +313,23 @@ namespace FitnessClub
             Console.WriteLine($"Додано абонемент №{ids[count - 1]}.");
         }
 
-        static string ReadText(string prompt)
+        static string ReadText(string prompt, int minLength, int maxLength)
         {
             while (true)
             {
                 Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim();
-                if (text.Length > 0) return text;
-                Console.WriteLine("Поле не може бути порожнім.");
+                string text = ReadLineSafe().Trim();
+                if (text.Length < minLength)
+                {
+                    Console.WriteLine($"Треба щонайменше {minLength} символи.");
+                    continue;
+                }
+                if (text.Length > maxLength)
+                {
+                    Console.WriteLine($"Не більше {maxLength} символів.");
+                    continue;
+                }
+                return text;
             }
         }
 
@@ -280,8 +338,10 @@ namespace FitnessClub
             while (true)
             {
                 Console.Write(prompt);
-                if (int.TryParse(Console.ReadLine(), out int value) && value >= min && value <= max)
+                if (int.TryParse(ReadLineSafe(), out int value) && value >= min && value <= max)
+                {
                     return value;
+                }
                 Console.WriteLine($"Потрібне ціле число від {min} до {max}.");
             }
         }
@@ -291,10 +351,12 @@ namespace FitnessClub
             while (true)
             {
                 Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
+                string text = ReadLineSafe().Trim().Replace(',', '.');
                 if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
                     && value >= min && value <= max)
+                {
                     return value;
+                }
                 Console.WriteLine($"Потрібне число від {min} до {max}.");
             }
         }
@@ -304,11 +366,13 @@ namespace FitnessClub
             while (true)
             {
                 Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim();
+                string text = ReadLineSafe().Trim();
                 if (DateTime.TryParseExact(text, "dd.MM.yyyy", CultureInfo.InvariantCulture,
                     DateTimeStyles.None, out DateTime date))
+                {
                     return date;
-                Console.WriteLine("Введіть дату у форматі дд.мм.рррр.");
+                }
+                Console.WriteLine("Введіть дату у форматі дд.мм.рррр (наприклад, 01.12.2026).");
             }
         }
 
@@ -326,7 +390,7 @@ namespace FitnessClub
             {
                 PrintSubscription(i);
             }
-            Console.WriteLine(new string('-', 76));
+            Console.WriteLine(new string('-', 82));
             Console.WriteLine($"Записів: {count}.");
         }
 
@@ -355,7 +419,7 @@ namespace FitnessClub
             }
 
             Console.Write("Частина прізвища: ");
-            string query = (Console.ReadLine() ?? "").Trim();
+            string query = ReadLineSafe().Trim();
             if (query.Length == 0)
             {
                 Console.WriteLine("Рядок пошуку порожній.");
@@ -459,7 +523,7 @@ namespace FitnessClub
         static string ReadOptionalText(string prompt, string current)
         {
             Console.Write(prompt);
-            string text = (Console.ReadLine() ?? "").Trim();
+            string text = ReadLineSafe().Trim();
             return text.Length == 0 ? current : text;
         }
 
@@ -468,7 +532,7 @@ namespace FitnessClub
             while (true)
             {
                 Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim();
+                string text = ReadLineSafe().Trim();
                 if (text.Length == 0) return current;
                 if (int.TryParse(text, out int value) && value >= min && value <= max) return value;
                 Console.WriteLine($"Потрібне ціле число від {min} до {max} або порожній Enter.");
@@ -480,7 +544,7 @@ namespace FitnessClub
             while (true)
             {
                 Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
+                string text = ReadLineSafe().Trim().Replace(',', '.');
                 if (text.Length == 0) return current;
                 if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
                     && value >= min && value <= max) return value;
@@ -493,7 +557,7 @@ namespace FitnessClub
             while (true)
             {
                 Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim();
+                string text = ReadLineSafe().Trim();
                 if (text.Length == 0) return current;
                 if (DateTime.TryParseExact(text, "dd.MM.yyyy", CultureInfo.InvariantCulture,
                     DateTimeStyles.None, out DateTime date)) return date;
@@ -519,7 +583,7 @@ namespace FitnessClub
             }
 
             Console.Write($"Видалити абонемент №{id} ({clients[index]})? (так/ні): ");
-            if ((Console.ReadLine() ?? "").Trim().ToLower() != "так")
+            if (ReadLineSafe().Trim().ToLower() != "так")
             {
                 Console.WriteLine("Скасовано.");
                 return;
