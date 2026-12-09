@@ -55,24 +55,27 @@ namespace FitnessClub
 
             while (true)
             {
-                Console.WriteLine("=== ФІТНЕС-КЛУБ ===");
+                bool admin = IsAdmin();
+                Console.WriteLine($"=== ФІТНЕС-КЛУБ ({logins[currentUser]} — {roles[currentUser]}) ===");
                 Console.WriteLine("1 — показати всі абонементи");
-                Console.WriteLine("2 — додати абонемент");
+                if (admin) Console.WriteLine("2 — додати абонемент");
                 Console.WriteLine("3 — пошук за текстом");
                 Console.WriteLine("4 — знайти за діапазоном ціни");
-                Console.WriteLine("5 — змінити абонемент");
-                Console.WriteLine("6 — видалити абонемент");
+                if (admin) Console.WriteLine("5 — змінити абонемент");
+                if (admin) Console.WriteLine("6 — видалити абонемент");
                 Console.WriteLine("7 — підсумки");
-                Console.WriteLine("8 — заповнити прикладами");
-                Console.WriteLine("9 — довідник типів абонементів");
-                Console.WriteLine("10 — додати тип у довідник");
-                Console.WriteLine("11 — вимкнути тип у довіднику");
+                if (admin) Console.WriteLine("8 — заповнити прикладами");
+                if (admin) Console.WriteLine("9 — довідник типів абонементів");
+                if (admin) Console.WriteLine("10 — додати тип у довідник");
+                if (admin) Console.WriteLine("11 — вимкнути тип у довіднику");
                 Console.WriteLine("12 — зведена таблиця");
                 Console.WriteLine("13 — дослід кодів символів (Unicode / UTF-8)");
+                Console.WriteLine("14 — змінити пароль");
+                Console.WriteLine("15 — вийти з акаунта");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
-                string choice = ReadLineSafe().Trim();
+                string choice = Normalize(ReadLineSafe());
                 Console.WriteLine();
 
                 if (choice == "0")
@@ -94,6 +97,16 @@ namespace FitnessClub
                 else if (choice == "11") DisableCategory();
                 else if (choice == "12") ShowPivotTable();
                 else if (choice == "13") InspectTextCodes();
+                else if (choice == "14") ChangePassword();
+                else if (choice == "15")
+                {
+                    currentUser = -1;
+                    if (!AuthMenu())
+                    {
+                        Console.WriteLine("До побачення!");
+                        break;
+                    }
+                }
                 else Console.WriteLine("Немає такого пункту.");
             }
         }
@@ -293,6 +306,47 @@ namespace FitnessClub
             return -1;
         }
 
+        static bool IsAdmin()
+        {
+            return currentUser >= 0 && roles[currentUser] == "адміністратор";
+        }
+
+        // перевірка прав всередині самого методу (а не лише приховування пункту меню)
+        static bool RequireAdmin()
+        {
+            if (IsAdmin()) return true;
+            Console.WriteLine("Доступ заборонено: потрібні права адміністратора.");
+            return false;
+        }
+
+        static void ChangePassword()
+        {
+            Console.WriteLine("=== ЗМІНА ПАРОЛЯ ===");
+            string current = ReadPassword("Поточний пароль: ");
+            if (PasswordHash(current) != hashes[currentUser])
+            {
+                Console.WriteLine("Поточний пароль неправильний.");
+                return;
+            }
+
+            string next1 = ReadPassword("Новий пароль: ");
+            if (next1.Length < 4)
+            {
+                Console.WriteLine("Пароль закороткий (мінімум 4 символи).");
+                return;
+            }
+
+            string next2 = ReadPassword("Повторіть новий пароль: ");
+            if (next1 != next2)
+            {
+                Console.WriteLine("Нові паролі не збігаються.");
+                return;
+            }
+
+            hashes[currentUser] = PasswordHash(next1);
+            Console.WriteLine("Пароль успішно змінено.");
+        }
+
         // дослід кодів символів та обсягу тексту в UTF-8
         static void InspectTextCodes()
         {
@@ -326,6 +380,7 @@ namespace FitnessClub
         // заповнення 6 готовими абонементами для перевірки
         static void FillDemo()
         {
+            if (!RequireAdmin()) return;
             Console.WriteLine("=== ЗАПОВНИТИ ПРИКЛАДАМИ ===");
             if (catCount == 0)
             {
@@ -378,6 +433,7 @@ namespace FitnessClub
 
         static void ShowCategories()
         {
+            if (!RequireAdmin()) return;
             Console.WriteLine("=== ДОВІДНИК ТИПІВ АБОНЕМЕНТІВ ===");
             if (catCount == 0)
             {
@@ -396,6 +452,7 @@ namespace FitnessClub
 
         static void AddCategory()
         {
+            if (!RequireAdmin()) return;
             Console.WriteLine("=== ДОДАТИ ТИП АБОНЕМЕНТА ===");
             if (catCount == CatCapacity)
             {
@@ -419,6 +476,7 @@ namespace FitnessClub
 
         static void DisableCategory()
         {
+            if (!RequireAdmin()) return;
             Console.WriteLine("=== ВИМКНУТИ ТИП АБОНЕМЕНТА ===");
             if (catCount == 0)
             {
@@ -492,6 +550,7 @@ namespace FitnessClub
 
         static void AddSubscription()
         {
+            if (!RequireAdmin()) return;
             Console.WriteLine("=== ДОДАТИ АБОНЕМЕНТ ===");
             if (count == Capacity)
             {
@@ -738,6 +797,7 @@ namespace FitnessClub
 
         static void EditSubscription()
         {
+            if (!RequireAdmin()) return;
             Console.WriteLine("=== ЗМІНИТИ АБОНЕМЕНТ ===");
             if (count == 0)
             {
@@ -835,6 +895,7 @@ namespace FitnessClub
 
         static void DeleteSubscription()
         {
+            if (!RequireAdmin()) return;
             Console.WriteLine("=== ВИДАЛИТИ АБОНЕМЕНТ ===");
             if (count == 0)
             {
