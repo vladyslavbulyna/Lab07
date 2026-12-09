@@ -1,4 +1,4 @@
-// Фітнес-клуб, лабораторна 13 (варіант 3). Сутність: Абонемент.
+// Фітнес-клуб, лабораторна 14 (варіант 3). Коди символів, користувачі, вхід і ролі.
 using System;
 using System.Globalization;
 using System.Text;
@@ -49,6 +49,7 @@ namespace FitnessClub
                 Console.WriteLine("10 — додати тип у довідник");
                 Console.WriteLine("11 — вимкнути тип у довіднику");
                 Console.WriteLine("12 — зведена таблиця");
+                Console.WriteLine("13 — дослід кодів символів (Unicode / UTF-8)");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -73,6 +74,7 @@ namespace FitnessClub
                 else if (choice == "10") AddCategory();
                 else if (choice == "11") DisableCategory();
                 else if (choice == "12") ShowPivotTable();
+                else if (choice == "13") InspectTextCodes();
                 else Console.WriteLine("Немає такого пункту.");
             }
         }
@@ -122,6 +124,36 @@ namespace FitnessClub
                 }
             }
             return letters >= 2;
+        }
+
+        // дослід кодів символів та обсягу тексту в UTF-8
+        static void InspectTextCodes()
+        {
+            Console.WriteLine("=== ДОСЛІД КОДІВ СИМВОЛІВ (UNICODE / UTF-8) ===");
+            Console.Write("Введіть рядок: ");
+            string text = ReadLineSafe();
+
+            if (text.Length == 0)
+            {
+                Console.WriteLine("Рядок порожній.");
+                return;
+            }
+
+            Console.WriteLine($"{"Символ",-10} {"Код",8} {"Байтів UTF-8",14}");
+            Console.WriteLine(new string('-', 34));
+
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                int code = (int)c;
+                int bytes = Encoding.UTF8.GetByteCount(c.ToString());
+                string shown = c == ' ' ? "[пробіл]" : c.ToString();
+                Console.WriteLine($"{shown,-10} {code,8} {bytes,14}");
+            }
+
+            Console.WriteLine(new string('-', 34));
+            Console.WriteLine($"Символів (Length): {text.Length}");
+            Console.WriteLine($"Байтів у UTF-8: {Encoding.UTF8.GetByteCount(text)}");
         }
 
         // заповнення 6 готовими абонементами для перевірки
