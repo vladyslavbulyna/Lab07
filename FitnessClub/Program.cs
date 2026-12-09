@@ -9,6 +9,7 @@ namespace FitnessClub
     {
         const int Capacity = 100;
         const int CatCapacity = 20;
+        const int UserCapacity = 50;
 
         // паралельні масиви сутності «Абонемент» (7 полів)
         static int[] ids = new int[Capacity];
@@ -29,10 +30,28 @@ namespace FitnessClub
         static int catCount = 0;
         static int nextCatId = 1;
 
+        // третя сутність: користувачі
+        static int[] userIds = new int[UserCapacity];
+        static string[] logins = new string[UserCapacity];
+        static int[] hashes = new int[UserCapacity];
+        static string[] fullNames = new string[UserCapacity];
+        static string[] roles = new string[UserCapacity];
+        static bool[] userActive = new bool[UserCapacity];
+        static int userCount = 0;
+        static int nextUserId = 1;
+        static int currentUser = -1;
+
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
+
+            EnsureDefaultAdmin();
+            if (!AuthMenu())
+            {
+                Console.WriteLine("До побачення!");
+                return;
+            }
 
             while (true)
             {
@@ -124,6 +143,154 @@ namespace FitnessClub
                 }
             }
             return letters >= 2;
+        }
+
+        // навчальний відбиток пароля (сам пароль не зберігається)
+        static int PasswordHash(string password)
+        {
+            int hash = 7;
+            for (int i = 0; i < password.Length; i++)
+            {
+                hash = hash * 31 + (int)password[i];
+            }
+            return hash;
+        }
+
+        // введення пароля без показу символів
+        static string ReadPassword(string prompt)
+        {
+            Console.Write(prompt);
+            string password = "";
+
+            while (true)
+            {
+                ConsoleKeyInfo key = Console.ReadKey(true);
+                if (key.Key == ConsoleKey.Enter)
+                {
+                    Console.WriteLine();
+                    return password;
+                }
+                if (key.Key == ConsoleKey.Backspace)
+                {
+                    if (password.Length > 0)
+                    {
+                        password = password.Substring(0, password.Length - 1);
+                        Console.Write("\b \b");
+                    }
+                    continue;
+                }
+                password += key.KeyChar;
+                Console.Write("*");
+            }
+        }
+
+        // створення першого адміністратора, якщо користувачів ще немає
+        static void EnsureDefaultAdmin()
+        {
+            if (userCount > 0) return;
+            userIds[userCount] = nextUserId;
+            logins[userCount] = "admin";
+            hashes[userCount] = PasswordHash("admin");
+            fullNames[userCount] = "Адміністратор";
+            roles[userCount] = "адміністратор";
+            userActive[userCount] = true;
+            userCount++;
+            nextUserId++;
+        }
+
+        static bool AuthMenu()
+        {
+            while (true)
+            {
+                Console.WriteLine("=== ФІТНЕС-КЛУБ: ВХІД ===");
+                Console.WriteLine("1 — увійти");
+                Console.WriteLine("2 — зареєструватися");
+                Console.WriteLine("0 — вихід");
+                Console.Write("Ваш вибір: ");
+
+                string choice = Normalize(ReadLineSafe());
+                Console.WriteLine();
+
+                if (choice == "0") return false;
+                if (choice == "1")
+                {
+                    int idx = Login();
+                    if (idx != -1)
+                    {
+                        currentUser = idx;
+                        Console.WriteLine($"Вітаємо, {fullNames[currentUser]} ({roles[currentUser]})!\n");
+                        return true;
+                    }
+                }
+                else if (choice == "2")
+                {
+                    Register();
+                }
+                else
+                {
+                    Console.WriteLine("Немає такого пункту.");
+                }
+            }
+        }
+
+        static bool Register()
+        {
+            Console.WriteLine("=== РЕЄСТРАЦІЯ ===");
+            if (userCount == UserCapacity)
+            {
+                Console.WriteLine("Більше користувачів додати не можна.");
+                return false;
+            }
+
+            string login = ReadText("Логін: ", 3, 20);
+            for (int i = 0; i < userCount; i++)
+            {
+                if (logins[i].ToLower() == login.ToLower())
+                {
+                    Console.WriteLine("Такий логін уже зайнятий.");
+                    return false;
+                }
+            }
+
+            string password = ReadPassword("Пароль: ");
+            if (password.Length < 4)
+            {
+                Console.WriteLine("Пароль закороткий (мінімум 4 символи).");
+                return false;
+            }
+
+            string fullName = ReadName("Прізвище та ім'я: ", 40);
+
+            userIds[userCount] = nextUserId;
+            logins[userCount] = login;
+            hashes[userCount] = PasswordHash(password);
+            fullNames[userCount] = fullName;
+            roles[userCount] = "користувач";
+            userActive[userCount] = true;
+            userCount++;
+            nextUserId++;
+
+            Console.WriteLine($"Користувача «{login}» створено.");
+            return true;
+        }
+
+        static int Login()
+        {
+            Console.WriteLine("=== ВХІД ===");
+            string login = ReadText("Логін: ", 1, 20);
+            string password = ReadPassword("Пароль: ");
+            int hash = PasswordHash(password);
+
+            for (int i = 0; i < userCount; i++)
+            {
+                if (logins[i].ToLower() == login.ToLower() && hashes[i] == hash && userActive[i])
+                {
+                    return i;
+                }
+            }
+
+            Console.WriteLine("Неправильний логін або пароль.");
+            return -1;
         }
 
         // дослід кодів символів та обсягу тексту в UTF-8
