@@ -1,6 +1,7 @@
-// Фітнес-клуб, лабораторна 14 (варіант 3). Коди символів, користувачі, вхід і ролі.
+// Фітнес-клуб, лабораторна 15 (варіант 3). Збереження та завантаження текстових файлів.
 using System;
 using System.Globalization;
+using System.IO;
 using System.Text;
 
 namespace FitnessClub
@@ -46,6 +47,8 @@ namespace FitnessClub
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
 
+            Console.WriteLine($"Папка даних: {AppContext.BaseDirectory}");
+            LoadRecords();
             EnsureDefaultAdmin();
             if (!AuthMenu())
             {
@@ -156,6 +159,111 @@ namespace FitnessClub
                 }
             }
             return letters >= 2;
+        }
+
+        // повний шлях до файлу поруч із виконуваним файлом програми
+        static string PathTo(string name)
+        {
+            return Path.Combine(AppContext.BaseDirectory, name);
+        }
+
+        // збереження абонементів у records.txt (дата dd.MM.yyyy, ціна з крапкою)
+        static bool SaveRecords()
+        {
+            string path = PathTo("records.txt");
+            string[] lines = new string[count];
+
+            for (int i = 0; i < count; i++)
+            {
+                lines[i] = ids[i] + ";"
+                    + clients[i] + ";"
+                    + typeCodes[i] + ";"
+                    + startDates[i].ToString("dd.MM.yyyy") + ";"
+                    + months[i] + ";"
+                    + prices[i].ToString(CultureInfo.InvariantCulture) + ";"
+                    + (active[i] ? "1" : "0");
+            }
+
+            try
+            {
+                File.WriteAllLines(path, lines, Encoding.UTF8);
+                Console.WriteLine($"Збережено абонементів: {count}.");
+                return true;
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося зберегти records.txt: {e.Message}");
+                return false;
+            }
+        }
+
+        // завантаження абонементів із records.txt
+        static void LoadRecords()
+        {
+            string path = PathTo("records.txt");
+            if (!File.Exists(path))
+            {
+                Console.WriteLine("Файл records.txt не знайдено, починаємо з порожнього сховища.");
+                return;
+            }
+
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(path, Encoding.UTF8);
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося прочитати records.txt: {e.Message}");
+                return;
+            }
+
+            count = 0;
+            nextId = 1;
+            int skipped = 0;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                if (count == Capacity) break;
+
+                string[] parts = lines[i].Split(';');
+                if (parts.Length != 7)
+                {
+                    skipped++;
+                    continue;
+                }
+
+                bool okId = int.TryParse(parts[0], out int id);
+                bool okType = int.TryParse(parts[2], out int typeCode);
+                bool okDate = DateTime.TryParseExact(parts[3], "dd.MM.yyyy",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime startDate);
+                bool okMonths = int.TryParse(parts[4], out int monthCount);
+                bool okPrice = double.TryParse(parts[5], NumberStyles.Float,
+                    CultureInfo.InvariantCulture, out double price);
+
+                if (!okId || !okType || !okDate || !okMonths || !okPrice)
+                {
+                    skipped++;
+                    continue;
+                }
+
+                ids[count] = id;
+                clients[count] = parts[1];
+                typeCodes[count] = typeCode;
+                startDates[count] = startDate;
+                months[count] = monthCount;
+                prices[count] = price;
+                active[count] = parts[6] == "1";
+                count++;
+
+                if (id >= nextId) nextId = id + 1;
+            }
+
+            if (skipped > 0)
+                Console.WriteLine($"Завантажено абонементів: {count} (пропущено битих рядків: {skipped}).");
+            else
+                Console.WriteLine($"Завантажено абонементів: {count}.");
         }
 
         // навчальний відбиток пароля (сам пароль не зберігається)
