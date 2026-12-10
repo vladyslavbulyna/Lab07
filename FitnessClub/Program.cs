@@ -48,7 +48,7 @@ namespace FitnessClub
             Console.InputEncoding = Encoding.UTF8;
 
             Console.WriteLine($"Папка даних: {AppContext.BaseDirectory}");
-            LoadRecords();
+            LoadAll(false);
             EnsureDefaultAdmin();
             if (!AuthMenu())
             {
@@ -75,6 +75,8 @@ namespace FitnessClub
                 Console.WriteLine("13 — дослід кодів символів (Unicode / UTF-8)");
                 Console.WriteLine("14 — змінити пароль");
                 Console.WriteLine("15 — вийти з акаунта");
+                if (admin) Console.WriteLine("16 — зберегти всі дані у файли");
+                if (admin) Console.WriteLine("17 — завантажити всі дані з файлів");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -108,6 +110,18 @@ namespace FitnessClub
                     {
                         Console.WriteLine("До побачення!");
                         break;
+                    }
+                }
+                else if (choice == "16")
+                {
+                    if (RequireAdmin()) SaveAll();
+                }
+                else if (choice == "17")
+                {
+                    if (RequireAdmin())
+                    {
+                        LoadAll(true);
+                        EnsureDefaultAdmin();
                     }
                 }
                 else Console.WriteLine("Немає такого пункту.");
@@ -264,6 +278,167 @@ namespace FitnessClub
                 Console.WriteLine($"Завантажено абонементів: {count} (пропущено битих рядків: {skipped}).");
             else
                 Console.WriteLine($"Завантажено абонементів: {count}.");
+        }
+
+        // збереження довідника типів у categories.txt
+        static bool SaveCategories()
+        {
+            string path = PathTo("categories.txt");
+            string[] lines = new string[catCount];
+
+            for (int i = 0; i < catCount; i++)
+            {
+                lines[i] = catIds[i] + ";" + catNames[i] + ";" + (catActive[i] ? "1" : "0");
+            }
+
+            try
+            {
+                File.WriteAllLines(path, lines, Encoding.UTF8);
+                Console.WriteLine($"Збережено типів у довіднику: {catCount}.");
+                return true;
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося зберегти categories.txt: {e.Message}");
+                return false;
+            }
+        }
+
+        // завантаження довідника типів із categories.txt
+        static void LoadCategories()
+        {
+            string path = PathTo("categories.txt");
+            if (!File.Exists(path))
+            {
+                Console.WriteLine("Файл categories.txt не знайдено, довідник порожній.");
+                return;
+            }
+
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(path, Encoding.UTF8);
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося прочитати categories.txt: {e.Message}");
+                return;
+            }
+
+            catCount = 0;
+            nextCatId = 1;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                if (catCount == CatCapacity) break;
+
+                string[] parts = lines[i].Split(';');
+                if (parts.Length != 3) continue;
+                if (!int.TryParse(parts[0], out int id)) continue;
+
+                catIds[catCount] = id;
+                catNames[catCount] = parts[1];
+                catActive[catCount] = parts[2] == "1";
+                catCount++;
+
+                if (id >= nextCatId) nextCatId = id + 1;
+            }
+
+            Console.WriteLine($"Завантажено типів у довіднику: {catCount}.");
+        }
+
+        // збереження користувачів у users.txt
+        static bool SaveUsers()
+        {
+            string path = PathTo("users.txt");
+            string[] lines = new string[userCount];
+
+            for (int i = 0; i < userCount; i++)
+            {
+                lines[i] = userIds[i] + ";" + logins[i] + ";" + hashes[i] + ";"
+                    + fullNames[i] + ";" + roles[i] + ";" + (userActive[i] ? "1" : "0");
+            }
+
+            try
+            {
+                File.WriteAllLines(path, lines, Encoding.UTF8);
+                Console.WriteLine($"Збережено користувачів: {userCount}.");
+                return true;
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося зберегти users.txt: {e.Message}");
+                return false;
+            }
+        }
+
+        // завантаження користувачів із users.txt
+        static void LoadUsers()
+        {
+            string path = PathTo("users.txt");
+            if (!File.Exists(path))
+            {
+                Console.WriteLine("Файл users.txt не знайдено, буде створено адміністратора за замовчуванням.");
+                return;
+            }
+
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(path, Encoding.UTF8);
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося прочитати users.txt: {e.Message}");
+                return;
+            }
+
+            userCount = 0;
+            nextUserId = 1;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                if (userCount == UserCapacity) break;
+
+                string[] parts = lines[i].Split(';');
+                if (parts.Length != 6) continue;
+
+                bool okId = int.TryParse(parts[0], out int id);
+                bool okHash = int.TryParse(parts[2], out int hash);
+                if (!okId || !okHash) continue;
+
+                userIds[userCount] = id;
+                logins[userCount] = parts[1];
+                hashes[userCount] = hash;
+                fullNames[userCount] = parts[3];
+                roles[userCount] = parts[4];
+                userActive[userCount] = parts[5] == "1";
+                userCount++;
+
+                if (id >= nextUserId) nextUserId = id + 1;
+            }
+
+            Console.WriteLine($"Завантажено користувачів: {userCount}.");
+        }
+
+        static bool SaveAll()
+        {
+            Console.WriteLine("=== ЗБЕРЕЖЕННЯ ДАНИХ ===");
+            bool okCat = SaveCategories();
+            bool okRec = SaveRecords();
+            bool okUsr = SaveUsers();
+            return okCat && okRec && okUsr;
+        }
+
+        // спершу довідник типів, потім абонементи, потім користувачі
+        static void LoadAll(bool showTitle)
+        {
+            if (showTitle) Console.WriteLine("=== ЗАВАНТАЖЕННЯ ДАНИХ ===");
+            LoadCategories();
+            LoadRecords();
+            LoadUsers();
         }
 
         // навчальний відбиток пароля (сам пароль не зберігається)
