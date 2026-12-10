@@ -41,6 +41,7 @@ namespace FitnessClub
         static int userCount = 0;
         static int nextUserId = 1;
         static int currentUser = -1;
+        static bool hasChanges = false;
 
         static void Main(string[] args)
         {
@@ -85,6 +86,7 @@ namespace FitnessClub
 
                 if (choice == "0")
                 {
+                    PromptSaveBeforeExit();
                     Console.WriteLine("До побачення!");
                     break;
                 }
@@ -108,6 +110,7 @@ namespace FitnessClub
                     currentUser = -1;
                     if (!AuthMenu())
                     {
+                        PromptSaveBeforeExit();
                         Console.WriteLine("До побачення!");
                         break;
                     }
@@ -429,7 +432,21 @@ namespace FitnessClub
             bool okCat = SaveCategories();
             bool okRec = SaveRecords();
             bool okUsr = SaveUsers();
-            return okCat && okRec && okUsr;
+            if (okCat && okRec && okUsr)
+            {
+                hasChanges = false;
+                return true;
+            }
+            return false;
+        }
+
+        // запит при виході, якщо дані змінювалися після останнього збереження
+        static void PromptSaveBeforeExit()
+        {
+            if (!hasChanges) return;
+            Console.Write("Є незбережені зміни. Зберегти перед виходом? (так/ні): ");
+            string answer = Normalize(ReadLineSafe()).ToLower();
+            if (answer == "так") SaveAll();
         }
 
         // спершу довідник типів, потім абонементи, потім користувачі
@@ -439,6 +456,7 @@ namespace FitnessClub
             LoadCategories();
             LoadRecords();
             LoadUsers();
+            hasChanges = false;
         }
 
         // навчальний відбиток пароля (сам пароль не зберігається)
@@ -565,6 +583,7 @@ namespace FitnessClub
             userActive[userCount] = true;
             userCount++;
             nextUserId++;
+            hasChanges = true;
 
             Console.WriteLine($"Користувача «{login}» створено.");
             return true;
@@ -627,6 +646,7 @@ namespace FitnessClub
             }
 
             hashes[currentUser] = PasswordHash(next1);
+            hasChanges = true;
             Console.WriteLine("Пароль успішно змінено.");
         }
 
@@ -682,6 +702,7 @@ namespace FitnessClub
             AddOne("Мельник", 2, today.AddMonths(-2), 1, 1100.00, false);
             AddOne("Шевченко", 5, today.AddDays(-20), 12, 11900.00, true);
             AddOne("Бондар", 6, today.AddMonths(-6), 6, 3600.50, false);
+            hasChanges = true;
             Console.WriteLine($"Записів: {count}.");
         }
 
@@ -754,6 +775,7 @@ namespace FitnessClub
             }
 
             AddCategoryOne(name, true);
+            hasChanges = true;
             Console.WriteLine($"Тип «{name}» додано з кодом {nextCatId - 1}.");
         }
 
@@ -782,6 +804,7 @@ namespace FitnessClub
             }
 
             catActive[idx] = false;
+            hasChanges = true;
             Console.WriteLine($"Тип «{catNames[idx]}» вимкнено.");
         }
 
@@ -851,6 +874,7 @@ namespace FitnessClub
             int isActive = ReadInt("Активний? (1 — так, 0 — ні): ", 0, 1);
 
             AddOne(client, typeCode, startDate, monthCount, price, isActive == 1);
+            hasChanges = true;
             Console.WriteLine($"Додано абонемент №{ids[count - 1]}.");
         }
 
@@ -1111,6 +1135,7 @@ namespace FitnessClub
             int curActive = active[index] ? 1 : 0;
             int newActive = ReadOptionalInt($"Активний? (1 — так, 0 — ні) [{curActive}]: ", 0, 1, curActive);
             active[index] = newActive == 1;
+            hasChanges = true;
 
             Console.WriteLine($"Абонемент №{id} змінено.");
             PrintTableHeader();
@@ -1212,6 +1237,7 @@ namespace FitnessClub
                 active[i] = active[i + 1];
             }
             count--;
+            hasChanges = true;
             Console.WriteLine($"Абонемент №{id} видалено. Лишилося: {count}.");
         }
 
