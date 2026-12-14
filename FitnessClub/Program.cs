@@ -1,4 +1,4 @@
-// Фітнес-клуб, лабораторна 15 (варіант 3). Збереження та завантаження текстових файлів.
+// Фітнес-клуб, лабораторна 16 (варіант 3). Експорт та імпорт CSV з обробкою винятків.
 using System;
 using System.Globalization;
 using System.IO;
@@ -11,6 +11,7 @@ namespace FitnessClub
         const int Capacity = 100;
         const int CatCapacity = 20;
         const int UserCapacity = 50;
+        const string CsvSep = ";";
 
         // паралельні масиви сутності «Абонемент» (7 полів)
         static int[] ids = new int[Capacity];
@@ -78,6 +79,7 @@ namespace FitnessClub
                 Console.WriteLine("15 — вийти з акаунта");
                 if (admin) Console.WriteLine("16 — зберегти всі дані у файли");
                 if (admin) Console.WriteLine("17 — завантажити всі дані з файлів");
+                if (admin) Console.WriteLine("18 — експорт абонементів у CSV");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -126,6 +128,10 @@ namespace FitnessClub
                         LoadAll(true);
                         EnsureDefaultAdmin();
                     }
+                }
+                else if (choice == "18")
+                {
+                    if (RequireAdmin()) ExportCsv();
                 }
                 else Console.WriteLine("Немає такого пункту.");
             }
@@ -176,6 +182,64 @@ namespace FitnessClub
                 }
             }
             return letters >= 2;
+        }
+
+        // бере значення в лапки для CSV, якщо там є роздільник, лапки або перенесення рядка
+        static string Escape(string value)
+        {
+            if (value == null) return "";
+
+            bool needQuotes = value.Contains(CsvSep)
+                || value.Contains("\"")
+                || value.Contains("\n");
+
+            if (!needQuotes) return value;
+
+            // спершу подвоюємо внутрішні лапки, і тільки потім огортаємо в лапки
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
+        }
+
+        // експорт абонементів у CSV-файл для Excel
+        static void ExportCsv()
+        {
+            Console.WriteLine("=== ЕКСПОРТ У CSV ===");
+            string path = PathTo("records.csv");
+            string[] lines = new string[count + 1];
+
+            lines[0] = string.Join(CsvSep,
+                "Номер", "Клієнт", "Код типу", "Дата початку", "Місяців", "Ціна", "Активний");
+
+            for (int i = 0; i < count; i++)
+            {
+                lines[i + 1] = string.Join(CsvSep,
+                    ids[i].ToString(),
+                    Escape(clients[i]),
+                    typeCodes[i].ToString(),
+                    startDates[i].ToString("dd.MM.yyyy"),
+                    months[i].ToString(),
+                    prices[i].ToString("F2", CultureInfo.InvariantCulture),
+                    active[i] ? "1" : "0");
+            }
+
+            try
+            {
+                File.WriteAllLines(path, lines, new UTF8Encoding(true));
+                Console.WriteLine($"Вивантажено записів: {count}");
+                Console.WriteLine($"Файл: {path}");
+            }
+            catch (DirectoryNotFoundException)
+            {
+                Console.WriteLine("Папку для збереження файлу не знайдено.");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Немає прав на запис у цей файл або папку.");
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося записати файл: {e.Message}");
+                Console.WriteLine("Можливо, файл відкритий в Excel.");
+            }
         }
 
         // повний шлях до файлу поруч із виконуваним файлом програми
