@@ -80,6 +80,7 @@ namespace FitnessClub
                 if (admin) Console.WriteLine("16 — зберегти всі дані у файли");
                 if (admin) Console.WriteLine("17 — завантажити всі дані з файлів");
                 if (admin) Console.WriteLine("18 — експорт абонементів у CSV");
+                if (admin) Console.WriteLine("19 — імпорт абонементів із CSV");
                 Console.WriteLine("0 — вихід");
                 Console.Write("Ваш вибір: ");
 
@@ -132,6 +133,10 @@ namespace FitnessClub
                 else if (choice == "18")
                 {
                     if (RequireAdmin()) ExportCsv();
+                }
+                else if (choice == "19")
+                {
+                    if (RequireAdmin()) ImportCsv();
                 }
                 else Console.WriteLine("Немає такого пункту.");
             }
@@ -239,6 +244,127 @@ namespace FitnessClub
             {
                 Console.WriteLine($"Не вдалося записати файл: {e.Message}");
                 Console.WriteLine("Можливо, файл відкритий в Excel.");
+            }
+        }
+
+        // імпорт абонементів із CSV-файлу зі звітом про відкинуті рядки
+        static void ImportCsv()
+        {
+            Console.WriteLine("=== ІМПОРТ ІЗ CSV ===");
+            string path = PathTo("records.csv");
+
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(path, Encoding.UTF8);
+            }
+            catch (FileNotFoundException)
+            {
+                Console.WriteLine("Файл records.csv не знайдено.");
+                return;
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося прочитати файл: {e.Message}");
+                Console.WriteLine("Можливо, файл відкритий в Excel.");
+                return;
+            }
+
+            if (lines.Length == 0)
+            {
+                Console.WriteLine("Файл порожній.");
+                return;
+            }
+
+            string[] errors = new string[lines.Length];
+            int errorCount = 0;
+            int readRows = 0;
+            int accepted = 0;
+            int startIndex = 0;
+
+            // перевіряємо перший рядок: якщо перше поле не число — це заголовок, пропускаємо
+            string[] firstParts = lines[0].Split(CsvSep);
+            if (firstParts.Length > 0 && !int.TryParse(firstParts[0].Trim(), out _))
+            {
+                startIndex = 1;
+            }
+
+            for (int i = startIndex; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+
+                readRows++;
+                int lineNum = i + 1;
+                string[] parts = lines[i].Split(CsvSep);
+
+                if (parts.Length != 7)
+                {
+                    errors[errorCount++] = $"рядок {lineNum}: полів {parts.Length} замість 7";
+                    continue;
+                }
+
+                if (!int.TryParse(parts[0].Trim(), out int id))
+                {
+                    errors[errorCount++] = $"рядок {lineNum}: номер «{parts[0]}» не є числом";
+                    continue;
+                }
+
+                string client = Normalize(parts[1].Trim('"').Replace("\"\"", "\""));
+                if (client.Length < 2)
+                {
+                    errors[errorCount++] = $"рядок {lineNum}: порожнє або закоротке прізвище";
+                    continue;
+                }
+
+                if (!int.TryParse(parts[2].Trim(), out int typeCode))
+                {
+                    errors[errorCount++] = $"рядок {lineNum}: код типу «{parts[2]}» не є числом";
+                    continue;
+                }
+
+                if (!DateTime.TryParseExact(parts[3].Trim(), "dd.MM.yyyy",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime startDate))
+                {
+                    errors[errorCount++] = $"рядок {lineNum}: дата «{parts[3]}» не існує або має неправильний формат";
+                    continue;
+                }
+
+                if (!int.TryParse(parts[4].Trim(), out int monthCount) || monthCount < 1 || monthCount > 24)
+                {
+                    errors[errorCount++] = $"рядок {lineNum}: кількість місяців «{parts[4]}» некоректна";
+                    continue;
+                }
+
+                string priceText = parts[5].Trim().Replace(',', '.');
+                if (!double.TryParse(priceText, NumberStyles.Float, CultureInfo.InvariantCulture, out double price) || price <= 0)
+                {
+                    errors[errorCount++] = $"рядок {lineNum}: ціна «{parts[5]}» не є додатним числом";
+                    continue;
+                }
+
+                if (count == Capacity) break;
+
+                ids[count] = id;
+                clients[count] = client;
+                typeCodes[count] = typeCode;
+                startDates[count] = startDate;
+                months[count] = monthCount;
+                prices[count] = price;
+                active[count] = parts[6].Trim() == "1";
+                count++;
+                accepted++;
+
+                if (id >= nextId) nextId = id + 1;
+            }
+
+            if (accepted > 0) hasChanges = true;
+
+            Console.WriteLine($"Прочитано рядків: {readRows}");
+            Console.WriteLine($"Прийнято: {accepted}");
+            Console.WriteLine($"Відкинуто: {errorCount}");
+            for (int i = 0; i < errorCount; i++)
+            {
+                Console.WriteLine($"  {errors[i]}");
             }
         }
 
