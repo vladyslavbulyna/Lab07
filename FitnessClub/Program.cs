@@ -11,7 +11,7 @@ namespace FitnessClub
         const int Capacity = 100;
         const int CatCapacity = 20;
         const int UserCapacity = 50;
-        const string CsvSep = ";";
+        const string Separator = ";";
 
         // паралельні масиви сутності «Абонемент» (7 полів)
         static int[] ids = new int[Capacity];
@@ -189,34 +189,32 @@ namespace FitnessClub
             return letters >= 2;
         }
 
-        // бере значення в лапки для CSV, якщо там є роздільник, лапки або перенесення рядка
         static string Escape(string value)
         {
             if (value == null) return "";
 
-            bool needQuotes = value.Contains(CsvSep)
+            bool needQuotes = value.Contains(Separator)
                 || value.Contains("\"")
                 || value.Contains("\n");
 
             if (!needQuotes) return value;
 
-            // спершу подвоюємо внутрішні лапки, і тільки потім огортаємо в лапки
             return "\"" + value.Replace("\"", "\"\"") + "\"";
         }
 
-        // експорт абонементів у CSV-файл для Excel
+        // експорт абонементів у csv
         static void ExportCsv()
         {
             Console.WriteLine("=== ЕКСПОРТ У CSV ===");
             string path = PathTo("records.csv");
             string[] lines = new string[count + 1];
 
-            lines[0] = string.Join(CsvSep,
+            lines[0] = string.Join(Separator,
                 "Номер", "Клієнт", "Код типу", "Дата початку", "Місяців", "Ціна", "Активний");
 
             for (int i = 0; i < count; i++)
             {
-                lines[i + 1] = string.Join(CsvSep,
+                lines[i + 1] = string.Join(Separator,
                     ids[i].ToString(),
                     Escape(clients[i]),
                     typeCodes[i].ToString(),
@@ -228,7 +226,7 @@ namespace FitnessClub
 
             try
             {
-                File.WriteAllLines(path, lines, new UTF8Encoding(true));
+                File.WriteAllLines(path, lines, Encoding.UTF8);
                 Console.WriteLine($"Вивантажено записів: {count}");
                 Console.WriteLine($"Файл: {path}");
             }
@@ -238,19 +236,23 @@ namespace FitnessClub
             }
             catch (UnauthorizedAccessException)
             {
-                Console.WriteLine("Немає прав на запис у цей файл або папку.");
+                Console.WriteLine("Немає прав на запис у цей файл.");
             }
             catch (IOException e)
             {
-                Console.WriteLine($"Не вдалося записати файл: {e.Message}");
+                Console.WriteLine($"Не вдалося записати: {e.Message}");
                 Console.WriteLine("Можливо, файл відкритий в Excel.");
             }
         }
 
-        // імпорт абонементів із CSV-файлу зі звітом про відкинуті рядки
+        // імпорт абонементів з csv
         static void ImportCsv()
         {
             Console.WriteLine("=== ІМПОРТ ІЗ CSV ===");
+            Console.WriteLine("1 — додати до наявних записів");
+            Console.WriteLine("2 — замінити всі записи");
+            int mode = ReadInt("Оберіть режим: ", 1, 2);
+
             string path = PathTo("records.csv");
 
             string[] lines;
@@ -263,9 +265,19 @@ namespace FitnessClub
                 Console.WriteLine("Файл records.csv не знайдено.");
                 return;
             }
+            catch (DirectoryNotFoundException)
+            {
+                Console.WriteLine("Папку з файлом не знайдено.");
+                return;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Немає прав на читання файлу.");
+                return;
+            }
             catch (IOException e)
             {
-                Console.WriteLine($"Не вдалося прочитати файл: {e.Message}");
+                Console.WriteLine($"Не вдалося прочитати: {e.Message}");
                 Console.WriteLine("Можливо, файл відкритий в Excel.");
                 return;
             }
@@ -276,15 +288,22 @@ namespace FitnessClub
                 return;
             }
 
+            if (mode == 2)
+            {
+                count = 0;
+                nextId = 1;
+            }
+
             string[] errors = new string[lines.Length];
             int errorCount = 0;
             int readRows = 0;
             int accepted = 0;
+            int overflowCount = 0;
             int startIndex = 0;
 
-            // перевіряємо перший рядок: якщо перше поле не число — це заголовок, пропускаємо
-            string[] firstParts = lines[0].Split(CsvSep);
-            if (firstParts.Length > 0 && !int.TryParse(firstParts[0].Trim(), out _))
+            // якщо перше поле не число, то це заголовок
+            string[] firstParts = lines[0].Split(Separator);
+            if (firstParts.Length > 0 && !int.TryParse(firstParts[0].Trim(), out int testId))
             {
                 startIndex = 1;
             }
@@ -295,54 +314,66 @@ namespace FitnessClub
 
                 readRows++;
                 int lineNum = i + 1;
-                string[] parts = lines[i].Split(CsvSep);
+
+                if (count == Capacity)
+                {
+                    overflowCount++;
+                    continue;
+                }
+
+                string[] parts = lines[i].Split(Separator);
 
                 if (parts.Length != 7)
                 {
-                    errors[errorCount++] = $"рядок {lineNum}: полів {parts.Length} замість 7";
+                    errors[errorCount] = $"рядок {lineNum}: полів {parts.Length} замість 7";
+                    errorCount++;
                     continue;
                 }
 
                 if (!int.TryParse(parts[0].Trim(), out int id))
                 {
-                    errors[errorCount++] = $"рядок {lineNum}: номер «{parts[0]}» не є числом";
+                    errors[errorCount] = $"рядок {lineNum}: «{parts[0]}» не є числом";
+                    errorCount++;
                     continue;
                 }
 
-                string client = Normalize(parts[1].Trim('"').Replace("\"\"", "\""));
+                string client = Normalize(parts[1].Trim('"'));
                 if (client.Length < 2)
                 {
-                    errors[errorCount++] = $"рядок {lineNum}: порожнє або закоротке прізвище";
+                    errors[errorCount] = $"рядок {lineNum}: порожнє прізвище";
+                    errorCount++;
                     continue;
                 }
 
                 if (!int.TryParse(parts[2].Trim(), out int typeCode))
                 {
-                    errors[errorCount++] = $"рядок {lineNum}: код типу «{parts[2]}» не є числом";
+                    errors[errorCount] = $"рядок {lineNum}: код типу «{parts[2]}» не є числом";
+                    errorCount++;
                     continue;
                 }
 
                 if (!DateTime.TryParseExact(parts[3].Trim(), "dd.MM.yyyy",
                     CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime startDate))
                 {
-                    errors[errorCount++] = $"рядок {lineNum}: дата «{parts[3]}» не існує або має неправильний формат";
+                    errors[errorCount] = $"рядок {lineNum}: дата «{parts[3]}» не існує";
+                    errorCount++;
                     continue;
                 }
 
                 if (!int.TryParse(parts[4].Trim(), out int monthCount) || monthCount < 1 || monthCount > 24)
                 {
-                    errors[errorCount++] = $"рядок {lineNum}: кількість місяців «{parts[4]}» некоректна";
+                    errors[errorCount] = $"рядок {lineNum}: місяців «{parts[4]}» некоректно";
+                    errorCount++;
                     continue;
                 }
 
                 string priceText = parts[5].Trim().Replace(',', '.');
                 if (!double.TryParse(priceText, NumberStyles.Float, CultureInfo.InvariantCulture, out double price) || price <= 0)
                 {
-                    errors[errorCount++] = $"рядок {lineNum}: ціна «{parts[5]}» не є додатним числом";
+                    errors[errorCount] = $"рядок {lineNum}: ціна «{parts[5]}» не є числом";
+                    errorCount++;
                     continue;
                 }
-
-                if (count == Capacity) break;
 
                 ids[count] = id;
                 clients[count] = client;
@@ -357,7 +388,7 @@ namespace FitnessClub
                 if (id >= nextId) nextId = id + 1;
             }
 
-            if (accepted > 0) hasChanges = true;
+            if (accepted > 0 || mode == 2) hasChanges = true;
 
             Console.WriteLine($"Прочитано рядків: {readRows}");
             Console.WriteLine($"Прийнято: {accepted}");
@@ -365,6 +396,10 @@ namespace FitnessClub
             for (int i = 0; i < errorCount; i++)
             {
                 Console.WriteLine($"  {errors[i]}");
+            }
+            if (overflowCount > 0)
+            {
+                Console.WriteLine($"Не вмістилося (переповнення): {overflowCount}");
             }
         }
 
